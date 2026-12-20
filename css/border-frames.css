@@ -33,8 +33,17 @@
 }
 
 .border-style-options--guest .border-style-option {
+    width: 85%;
     gap: 0.375rem;
     padding: 0.625rem;
+}
+
+.border-style-options--guest .border-style-option:nth-child(odd) {
+    justify-self: end;
+}
+
+.border-style-options--guest .border-style-option:nth-child(even) {
+    justify-self: start;
 }
 
 .border-style-options--settings .border-style-option {

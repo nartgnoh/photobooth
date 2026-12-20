@@ -256,7 +256,7 @@
                 width: 100%;
                 height: auto;
                 min-height: 0;
-                flex: 0 0 37%;
+                flex: 0 0 30%;
                 grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
                 grid-template-rows: minmax(0, 1fr) auto;
                 gap: 0.5rem;
