@@ -57,6 +57,11 @@
             background-color: var(--app-accent) !important;
         }
 
+        body[data-app-theme] #send-photo-submit:disabled {
+            background-color: #d1d5db !important;
+            color: #6b7280 !important;
+        }
+
         body[data-app-theme] [class~="from-gold"] {
             --tw-gradient-from: var(--app-accent) var(--tw-gradient-from-position);
             --tw-gradient-to: var(--app-accent) var(--tw-gradient-to-position);

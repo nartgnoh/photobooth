@@ -271,7 +271,7 @@ const state = {
                 !configured
                     ? 'Texting is not configured on this server. Set the booth owner passcode in Cloudflare Worker secrets.'
                     : smsAdminAuthenticated
-                        ? 'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                        ? 'Texting is unlocked on this booth. The sign-in expires after 12 hours.'
                         : 'Texting is locked. Sign in with the booth owner passcode to enable it.'
             );
             document.getElementById('sms-admin-login-form').classList.toggle(
@@ -334,7 +334,7 @@ const state = {
                     true,
                     result.authenticated === true,
                     result.authenticated === true
-                        ? 'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                        ? 'Texting is unlocked on this booth. The sign-in expires after 12 hours.'
                         : 'Texting is locked. Sign in with the booth owner passcode to enable it.'
                 );
             } catch (error) {
@@ -395,7 +395,7 @@ const state = {
                 updateSmsAdminControls(
                     true,
                     true,
-                    'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                    'Texting is unlocked on this booth. The sign-in expires after 12 hours.'
                 );
             } catch (error) {
                 console.error('Booth owner sign-in failed.', error);

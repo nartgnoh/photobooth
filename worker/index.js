@@ -7,7 +7,7 @@ const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_PER_IP = 60;
 const LOGIN_RATE_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_RATE_LIMIT_PER_IP = 5;
-const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const ADMIN_SESSION_COOKIE = '__Host-booth-admin';
 
 export default {
