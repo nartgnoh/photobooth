@@ -1398,6 +1398,17 @@ const state = {
 
                 stripPositions.forEach(stripX => {
                     const stripCenterX = stripX + stripWidth / 2;
+                    drawThemedTextPlaque(
+                        ctx,
+                        stripX + 16,
+                        71,
+                        stripWidth - 32,
+                        H - 142,
+                        accentColor,
+                        bgColor,
+                        0.67
+                    );
+
                     ctx.save();
                     ctx.translate(stripCenterX, H / 2 - 55);
                     ctx.scale(STRIP_PHOTO_SAFE_CONTENT_SCALE, STRIP_PHOTO_SAFE_CONTENT_SCALE);
@@ -1425,7 +1436,7 @@ const state = {
                     if (logoImage) {
                         drawLogoImage(ctx, logoImage, stripCenterX, H - 405, 110, 50);
                     }
-                    drawStripEventCaption(ctx, stripX, stripWidth, H, fontColor, accentColor, bgColor);
+                    drawStripEventCaption(ctx, stripX, stripWidth, H, fontColor);
                     ctx.restore();
 
                     PhotoBoothBorders.drawDecorativeFrame(
@@ -1512,7 +1523,7 @@ const state = {
             }
         }
 
-        function drawStripEventCaption(ctx, stripX, stripWidth, canvasHeight, fontColor, accentColor, backgroundColor) {
+        function drawStripEventCaption(ctx, stripX, stripWidth, canvasHeight, fontColor) {
             const plaqueY = canvasHeight - 240;
             const plaqueHeight = 240;
             const centerX = stripX + stripWidth / 2;
@@ -1564,17 +1575,6 @@ const state = {
             }
 
             ctx.restore();
-
-            drawThemedTextPlaque(
-                ctx,
-                stripX + 24,
-                plaqueY,
-                stripWidth - 48,
-                plaqueHeight,
-                accentColor,
-                backgroundColor,
-                0.67
-            );
 
             ctx.save();
             ctx.textAlign = "center";
