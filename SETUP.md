@@ -103,9 +103,9 @@ Keep these values in Cloudflare secrets. Never put them in `wrangler.jsonc`, HTM
 1. Open the Cloudflare Worker URL over HTTPS.
 2. Open **Event Settings** and scroll to **Photo Text Delivery**.
 3. Enter the `BOOTH_ADMIN_PASSCODE` you stored as a Worker secret. This unlocks texting for up to eight hours on that browser. Use **Lock texting and sign out** to lock it sooner.
-4. Capture a photo and test with your own phone number in international format, including `+` and the country code. Check the consent box before sending.
+4. Capture a photo and test with your own phone number. Canada (+1) is selected by default; use the searchable country picker to change it if needed. Check the consent box before sending.
 
-Each photo text includes a private download link that expires after 30 minutes. Stored photos are removed within 24 hours. Twilio charges for messages and sender service; messages may be billed by segment. Review [Twilio Canada SMS pricing](https://www.twilio.com/en-us/sms/pricing/ca) and current sender costs before inviting guests.
+Each photo text includes a private download link that expires after 24 hours. Photos stay in private R2 storage for at least 14 days (two weeks), then hourly cleanup removes them. Twilio charges for messages and sender service; messages may be billed by segment. Review [Twilio Canada SMS pricing](https://www.twilio.com/en-us/sms/pricing/ca) and current sender costs before inviting guests.
 
 ## Updating your installation
 

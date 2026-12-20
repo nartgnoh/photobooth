@@ -49,6 +49,7 @@ let sendPhotoRequestInProgress = false;
 let smsAdminConfigured = false;
 let smsAdminAuthenticated = false;
 let smsAdminRequestInProgress = false;
+let smsPhoneInput = null;
 
 const state = {
 
@@ -192,6 +193,7 @@ const state = {
         window.addEventListener('DOMContentLoaded', async () => {
 
             lucide.createIcons();
+            initializeSmsPhoneInput();
 
             await loadPersistentBoothSettings();
             await loadRecentGallery();
@@ -213,6 +215,34 @@ const state = {
             }
 
         });
+
+        function initializeSmsPhoneInput() {
+            const input = document.getElementById('send-photo-phone');
+            if (typeof window.intlTelInput !== 'function') {
+                document.getElementById('send-photo-phone-help').textContent =
+                    'The country selector could not load. Check your connection and refresh the page.';
+                console.error('The international phone country selector failed to load.');
+                return;
+            }
+
+            try {
+                smsPhoneInput = window.intlTelInput(input, {
+                    initialCountry: 'ca',
+                    countryOrder: ['ca', 'us'],
+                    countrySearch: true,
+                    countrySelectorMode: 'AUTO',
+                    separateDialCode: true,
+                    classNames: { container: 'w-full' },
+                    loadUtils: () => import(
+                        'https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/utils.js'
+                    )
+                });
+            } catch (error) {
+                document.getElementById('send-photo-phone-help').textContent =
+                    'The country selector could not load. Check your connection and refresh the page.';
+                console.error('The international phone country selector could not be initialized.', error);
+            }
+        }
 
         function updateSmsAdminControls(configured, authenticated, message) {
             smsAdminConfigured = configured;
@@ -2302,21 +2332,46 @@ const state = {
             const submitButton = document.getElementById('send-photo-submit');
             const cancelButton = document.getElementById('send-photo-cancel');
             const phoneInput = document.getElementById('send-photo-phone');
-            const phone = phoneInput.value.trim().replace(/[\s().-]/g, '');
-            if (!/^\+[1-9]\d{1,14}$/.test(phone)) {
-                phoneInput.setCustomValidity('Enter a valid phone number with + and its country code.');
-                phoneInput.reportValidity();
-                phoneInput.setCustomValidity('');
+            let closeDialogAfterSend = false;
+            if (!smsPhoneInput) {
+                status.className = 'min-h-5 text-sm text-red-700';
+                status.textContent = 'The country selector could not load. Check your connection and refresh the page.';
                 return;
             }
+
             sendPhotoRequestInProgress = true;
             submitButton.disabled = true;
             cancelButton.disabled = true;
-            submitButton.textContent = 'Sending…';
+            submitButton.textContent = 'Checking…';
             status.className = 'min-h-5 text-sm text-gray-600';
-            status.textContent = 'Sending your photo link…';
+            status.textContent = 'Checking the phone number…';
 
             try {
+                try {
+                    await smsPhoneInput.promise;
+                } catch (error) {
+                    console.error('Phone number validation could not load.', error);
+                    throw new Error('Phone number validation could not load. Check your connection and try again.');
+                }
+
+                if (!smsPhoneInput.isValidNumber()) {
+                    phoneInput.setCustomValidity('Enter a valid phone number for the selected country.');
+                    phoneInput.reportValidity();
+                    phoneInput.setCustomValidity('');
+                    status.className = 'min-h-5 text-sm text-red-700';
+                    status.textContent = 'Enter a valid phone number for the selected country.';
+                    return;
+                }
+
+                const phone = smsPhoneInput.getNumber();
+                if (!/^\+[1-9]\d{1,14}$/.test(phone)) {
+                    throw new Error('The selected country did not produce a valid international phone number.');
+                }
+
+                submitButton.textContent = 'Sending…';
+                status.className = 'min-h-5 text-sm text-gray-600';
+                status.textContent = 'Sending your photo link…';
+
                 const photo = await new Promise((resolve, reject) => {
                     DOM.canvas.toBlob(blob => {
                         if (blob) resolve(blob);
@@ -2363,6 +2418,7 @@ const state = {
                 status.className = 'min-h-5 text-sm font-medium text-green-700';
                 status.textContent = result.message || 'The photo link was sent.';
                 form.reset();
+                closeDialogAfterSend = true;
             } catch (error) {
                 console.error('Photo text delivery failed.', error);
                 status.className = 'min-h-5 text-sm text-red-700';
@@ -2376,6 +2432,7 @@ const state = {
                 submitButton.disabled = false;
                 cancelButton.disabled = false;
                 submitButton.textContent = 'Text photo';
+                if (closeDialogAfterSend) closeSendPhotoDialog();
             }
         }
 

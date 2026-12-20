@@ -1,6 +1,6 @@
 const PHOTO_PREFIX = 'photos/';
-const PHOTO_LINK_TTL_MS = 30 * 60 * 1000;
-const PHOTO_RETENTION_MS = 24 * 60 * 60 * 1000;
+const PHOTO_LINK_TTL_MS = 24 * 60 * 60 * 1000;
+const PHOTO_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHONE_NUMBER_PATTERN = /^\+[1-9]\d{1,14}$/;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
@@ -356,7 +356,7 @@ async function handleSendPhoto(request, env) {
     }
 
     const photoUrl = new URL(`/p/${token}`, publicBaseUrl).toString();
-    const message = `Your photo is ready: ${photoUrl} Link expires in 30 minutes. Reply STOP to opt out. Msg & data rates may apply.`;
+    const message = `Your photo is ready: ${photoUrl} Link expires in 24 hours. Reply STOP to opt out. Msg & data rates may apply.`;
     const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(env.TWILIO_ACCOUNT_SID)}/Messages.json`;
 
     let twilioResponse;
@@ -385,7 +385,7 @@ async function handleSendPhoto(request, env) {
         return jsonResponse({ error: 'The text could not be sent. Check the Twilio sender setup and phone number.' }, 502);
     }
 
-    return jsonResponse({ message: 'Text sent. Your private photo link expires in 30 minutes.' });
+    return jsonResponse({ message: 'Text sent. Your private photo link expires in 24 hours.' });
 }
 
 function isAdminPasscodeConfigured(env) {
@@ -479,7 +479,6 @@ async function handlePhotoLink(request, env, pathname) {
 
     const expiresAt = Number(photo.customMetadata?.expiresAt);
     if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
-        await env.PHOTOS.delete(objectKey);
         return new Response('This photo link has expired.', { status: 410 });
     }
 

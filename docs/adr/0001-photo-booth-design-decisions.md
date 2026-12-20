@@ -42,7 +42,7 @@ The booth is primarily used on an iPad in portrait orientation. It supports seve
 - Serve the app and SMS API from the same Cloudflare Worker origin. The admin session cookie and API use same-origin protections; the GitHub Pages copy and Python static server do not support SMS.
 - Keep Twilio credentials and the booth owner passcode in Cloudflare Worker secrets, never in browser code or static configuration.
 - Require the booth owner to sign in before texting is enabled. Use a short-lived, `HttpOnly`, `Secure`, same-site session cookie, with explicit sign-out and server-side verification on each send.
-- Require guest consent for each send. Store each JPEG in a private R2 bucket and text a cryptographically random download link that expires after 30 minutes. Remove stored images within 24 hours.
+- Require guest consent for each send. Store each JPEG in a private R2 bucket and text a cryptographically random download link that expires after 24 hours. Keep stored images for at least 14 days (two weeks) before scheduled cleanup.
 - Rate-limit sign-in attempts and photo sends at the Worker. Twilio remains responsible for SMS delivery and may retain its own message records.
 
 ## Consequences

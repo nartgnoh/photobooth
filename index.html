@@ -43,6 +43,8 @@
 
 
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.min.css">
+
     <link rel="stylesheet" href="css/styles.css?v=larger-print-preview-20261220">
     <link rel="stylesheet" href="css/border-frames.css?v=strip-postage-stamp-20261220">
 
@@ -891,15 +893,15 @@
 
             <div class="p-6 pb-3">
                 <h2 id="send-photo-title" class="font-serif text-xl font-semibold text-charcoal">Text this photo</h2>
-                <p id="send-photo-description" class="mt-2 text-sm leading-relaxed text-gray-600">Enter your mobile number in international format to receive a private download link.</p>
+                <p id="send-photo-description" class="mt-2 text-sm leading-relaxed text-gray-600">Enter your mobile number to receive a private download link.</p>
             </div>
 
             <form id="send-photo-form" class="space-y-4 px-6 pb-6">
 
                 <div>
                     <label for="send-photo-phone" class="mb-1 block text-sm font-medium text-gray-700">Mobile number</label>
-                    <input id="send-photo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" pattern="[+0-9(). -]+" title="Enter a phone number with its country code, such as +14155552671." placeholder="+14155552671" class="w-full rounded-xl border border-champagne px-3 py-2.5 text-base text-charcoal outline-none focus:border-gold focus:ring-2 focus:ring-gold/20">
-                    <p class="mt-1 text-xs text-gray-500">Include + and your country code. Spaces, parentheses, and hyphens are okay.</p>
+                    <input id="send-photo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" pattern="[+0-9(). -]+" title="Enter a valid phone number for the selected country." class="w-full rounded-xl border border-champagne px-3 py-2.5 text-base text-charcoal outline-none focus:border-gold focus:ring-2 focus:ring-gold/20">
+                    <p id="send-photo-phone-help" class="mt-1 text-xs text-gray-500">Choose a country; Canada (+1) is selected by default. Search the country list to change it.</p>
                 </div>
 
                 <label for="send-photo-consent" class="flex items-start gap-3 rounded-xl border border-champagne/70 bg-warmSand/40 p-3 text-sm text-gray-700">
@@ -907,7 +909,10 @@
                     <span>I agree to receive one text with a link to this photo. Message and data rates may apply. Reply STOP to opt out of future texts.</span>
                 </label>
 
-                <p class="text-xs leading-relaxed text-gray-500">The link expires in 30 minutes. The photo is removed from storage within 24 hours.</p>
+                <div class="rounded-xl border-l-4 border-gold bg-warmSand p-3 text-sm text-charcoal" role="note">
+                    <p><strong>Didn't get the text?</strong> Check your phone's spam or blocked messages.</p>
+                </div>
+                <p class="text-xs leading-relaxed text-gray-500">The link expires in 24 hours.</p>
                 <p id="send-photo-status" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
 
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -928,7 +933,8 @@
 
 
     <script src="js/border-frames.js?v=strip-postage-stamp-20261220"></script>
-    <script src="js/app.js?v=sms-disabled-copy-20261220"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
+    <script src="js/app.js?v=sms-auto-close-20261220"></script>
 
 </body>
 
