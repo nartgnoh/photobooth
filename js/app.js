@@ -2003,7 +2003,7 @@ const state = {
                 gold: { background: '#FDFBF7', accent: '#D4AF37', text: '#2C2A29' },
                 minimal: { background: '#FFFFFF', accent: '#25201D', text: '#25201D' },
                 rose: { background: '#FAF5F5', accent: '#D09595', text: '#581825' },
-                ocean: { background: '#F3F7F8', accent: '#397C8A', text: '#20333A' },
+                ocean: { background: '#F3F7F8', accent: '#4EA9BC', text: '#20333A' },
                 lavender: { background: '#F7F4FA', accent: '#8D79A8', text: '#352D40' },
                 terracotta: { background: '#FFF7E8', accent: '#A8292F', text: '#4A151B' },
                 midnight: { background: '#F1F3F7', accent: '#30435C', text: '#1C293B' }
