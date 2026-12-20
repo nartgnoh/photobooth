@@ -240,9 +240,7 @@ const state = {
                 : 'Sign in through Booth Configuration to enable texting';
             const sendButtonReason = document.getElementById('send-photo-disabled-reason');
             sendButtonReason.classList.toggle('hidden', smsAdminAuthenticated);
-            sendButtonReason.textContent = smsAdminAuthenticated
-                ? ''
-                : message || 'Sign in through Booth Configuration to enable texting.';
+            sendButtonReason.textContent = smsAdminAuthenticated ? '' : 'This feature is disabled';
         }
 
         async function refreshSmsAdminSession() {
@@ -355,7 +353,6 @@ const state = {
                     ? error.message
                     : 'The booth could not sign in. Try again.';
                 document.getElementById('sms-admin-status').textContent = message;
-                document.getElementById('send-photo-disabled-reason').textContent = message;
             } finally {
                 smsAdminRequestInProgress = false;
                 passcodeInput.value = '';
