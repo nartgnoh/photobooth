@@ -8,6 +8,14 @@ const COUNTDOWN_TICK_MS = 1200;
 const READY_PROMPT_MS = COUNTDOWN_TICK_MS;
 const CAPTURED_PHOTO_PREVIEW_MS = 1000;
 const PRINT_CONTENT_SCALE = 0.96;
+const BORDER_SAFE_CONTENT_SCALE = 0.85;
+const STRIP_PHOTO_SAFE_CONTENT_SCALE = 0.65;
+const CAPTURE_PREVIEW_ASPECT_RATIOS = {
+    single: 1340 / 765,
+    grid4: 890 / 555,
+    strip2: 450 / 490,
+    portrait4: 450 / 490
+};
 
 const EVENT_FONT_OPTIONS = [
     { value: 'Alex Brush', label: 'Alex Brush' },
@@ -29,7 +37,7 @@ const GUEST_BORDER_THEMES = [
     { id: 'rose', label: 'Rose Romance' },
     { id: 'ocean', label: 'Coastal Blue' },
     { id: 'lavender', label: 'Lavender' },
-    { id: 'terracotta', label: 'Terracotta' },
+    { id: 'terracotta', label: 'Cinnabar Red' },
     { id: 'midnight', label: 'Midnight' }
 ];
 
@@ -66,7 +74,7 @@ const state = {
             eventData: {
 
                 title: "DENNIS & HONG'S ENGAGEMENT PARTY",
-                date: "2027-01-09",
+                date: "2027-01-16",
                 subtitle: "Thank you for joining us!",
                 fonts: {
                     title: 'Playfair Display',
@@ -509,17 +517,29 @@ const state = {
             const availableHeight = section.clientHeight -
                 DOM.captureControls.offsetHeight -
                 (parseFloat(getComputedStyle(section).rowGap) || 0);
-            const width = Math.max(0, Math.min(section.clientWidth, 672, availableHeight * 4 / 3));
+            const previewAspectRatio = CAPTURE_PREVIEW_ASPECT_RATIOS[state.selectedTemplate] || 3 / 4;
+            const maxPreviewWidth = previewAspectRatio > 1 ? 672 : 504;
+            const width = Math.max(
+                0,
+                Math.min(section.clientWidth, maxPreviewWidth, availableHeight * previewAspectRatio)
+            );
 
             DOM.capturePreview.style.width = `${width}px`;
-            DOM.capturePreview.style.height = `${width * 3 / 4}px`;
+            DOM.capturePreview.style.height = `${width / previewAspectRatio}px`;
         }
 
         async function selectTemplate(templateType) {
             state.selectedTemplate = templateType;
+            syncBorderStyleOptions();
+            DOM.sequenceIndicator.textContent = `Photo 1 of ${getCapturePhotoCount(templateType)}`;
             const cameraReady = await startWebcam();
             if (!cameraReady) return;
             switchScreen('capture');
+        }
+
+        function getCapturePhotoCount(templateType) {
+            if (templateType === 'single') return 1;
+            return templateType === 'strip2' ? 3 : 4;
         }
 
         async function startWebcam() {
@@ -537,8 +557,8 @@ const state = {
                         ...(state.selectedCameraId
                             ? { deviceId: { exact: state.selectedCameraId } }
                             : { facingMode: "user" }),
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
+                        width: { ideal: 960 },
+                        height: { ideal: 1280 }
                     };
                     const constraints = {
                         video: videoConstraints,
@@ -743,12 +763,7 @@ const state = {
 
             document.getElementById('shutter-btn').style.display = 'none';
 
-            let photoCount = 1;
-
-            if (state.selectedTemplate === 'strip2') photoCount = 4;
-
-            if (state.selectedTemplate === 'grid4') photoCount = 4;
-            if (state.selectedTemplate === 'portrait4') photoCount = 4;
+            const photoCount = getCapturePhotoCount(state.selectedTemplate);
 
             for (let i = 0; i < photoCount; i++) {
 
@@ -967,7 +982,11 @@ const state = {
             const isPortraitPrint = state.selectedTemplate === 'strip2' || state.selectedTemplate === 'portrait4';
             const W = isPortraitPrint ? 1200 : 1800;
             const H = isPortraitPrint ? 1800 : 1200;
-            const borderStyle = state.borderStyle;
+            const frameVariant = state.selectedTemplate === 'strip2' ? 'strip' : 'standard';
+            const borderStyle = PhotoBoothBorders.isImageStyle(state.borderStyle) &&
+                !PhotoBoothBorders.isImageStyle(state.borderStyle, frameVariant)
+                ? 'classic'
+                : state.borderStyle;
 
             canvas.width = W;
 
@@ -997,16 +1016,37 @@ const state = {
             const loadedImages = [];
             let loadedCount = 0;
 
-            const drawCanvas = (logoImage = null) => {
+            const drawCanvasNow = (logoImage = null) => {
                 const contentWidth = W * PRINT_CONTENT_SCALE;
                 const contentHeight = H * PRINT_CONTENT_SCALE;
                 const frameInset = 18;
 
+                const borderStatus = document.getElementById('border-status');
+                if (borderStatus) {
+                    borderStatus.textContent = '';
+                    borderStatus.classList.add('hidden');
+                }
 
                 ctx.save();
                 ctx.translate((W - contentWidth) / 2, (H - contentHeight) / 2);
                 ctx.scale(PRINT_CONTENT_SCALE, PRINT_CONTENT_SCALE);
-                drawPhotosAndOverlay(ctx, W, H, loadedImages, fontColor, accentColor, bgColor, logoImage, borderStyle);
+                const layoutScale = state.selectedTemplate === 'strip2' ? 1 : BORDER_SAFE_CONTENT_SCALE;
+                ctx.save();
+                ctx.translate((W - W * layoutScale) / 2, (H - H * layoutScale) / 2);
+                ctx.scale(layoutScale, layoutScale);
+                drawPhotosAndOverlay(
+                    ctx,
+                    W,
+                    H,
+                    loadedImages,
+                    fontColor,
+                    accentColor,
+                    bgColor,
+                    logoImage,
+                    borderStyle,
+                    frameVariant
+                );
+                ctx.restore();
                 if (state.selectedTemplate !== 'strip2') {
                     PhotoBoothBorders.drawDecorativeFrame(
                         ctx,
@@ -1022,6 +1062,24 @@ const state = {
                 if (addToGallery) {
                     saveToRecentGallery(canvas.toDataURL('image/jpeg', 0.92));
                 }
+            };
+
+            const drawCanvas = (logoImage = null) => {
+                if (!PhotoBoothBorders.isImageStyle(borderStyle)) {
+                    drawCanvasNow(logoImage);
+                    return;
+                }
+
+                PhotoBoothBorders.loadFrameAsset(borderStyle, frameVariant)
+                    .then(() => drawCanvasNow(logoImage))
+                    .catch(error => {
+                        const borderStatus = document.getElementById('border-status');
+                        if (borderStatus) {
+                            borderStatus.textContent = 'The selected PNG border could not be loaded. Choose another border and try again.';
+                            borderStatus.classList.remove('hidden');
+                        }
+                        console.error('Unable to load the selected PNG border.', error);
+                    });
             };
 
             state.capturedImages.forEach((src, idx) => {
@@ -1056,10 +1114,21 @@ const state = {
 
         }
 
-        function drawPhotosAndOverlay(ctx, W, H, images, fontColor, accentColor, bgColor, logoImage = null, borderStyle = state.borderStyle) {
+        function drawPhotosAndOverlay(
+            ctx,
+            W,
+            H,
+            images,
+            fontColor,
+            accentColor,
+            bgColor,
+            logoImage = null,
+            borderStyle = state.borderStyle,
+            frameVariant = 'standard'
+        ) {
             const template = state.selectedTemplate;
             if (template === 'single') {
-                drawPhotoFrame(ctx, images[0], 220, 100, 1340, 765, accentColor, 7);
+                drawPhotoFrame(ctx, images[0], 220, 100, 1340, 765, accentColor, 10);
                 drawSingleEventCaption(ctx, fontColor, accentColor, bgColor, W);
                 return;
             }
@@ -1070,15 +1139,18 @@ const state = {
                 const stripSideInset = 24;
                 const stripPositions = [45 + stripSideInset, 675 - stripSideInset];
 
-                const photoXInset = 26;
-
-                const photoWidth = stripWidth - (photoXInset * 2);
-
-                const photoHeight = 310;
+                const photoWidth = 450;
+                const photoHeight = 490;
+                const photoXInset = (stripWidth - photoWidth) / 2;
                 const photoGap = 16;
-                const photoTop = 95;
+                const photoTop = 0;
 
                 stripPositions.forEach(stripX => {
+                    const stripCenterX = stripX + stripWidth / 2;
+                    ctx.save();
+                    ctx.translate(stripCenterX, H / 2 - 55);
+                    ctx.scale(STRIP_PHOTO_SAFE_CONTENT_SCALE, STRIP_PHOTO_SAFE_CONTENT_SCALE);
+                    ctx.translate(-stripCenterX, -H / 2);
 
                     images.forEach((img, index) => {
 
@@ -1088,19 +1160,33 @@ const state = {
 
                         ctx.strokeStyle = accentColor;
 
-                        ctx.lineWidth = 4;
+                        ctx.lineWidth = 8;
 
                         ctx.strokeRect(stripX + photoXInset, photoY, photoWidth, photoHeight);
 
                     });
+                    ctx.restore();
 
-                    PhotoBoothBorders.drawDecorativeFrame(ctx, stripX, 55, stripWidth, H - 110, accentColor, borderStyle);
-
-                    const stripCenterX = stripX + stripWidth / 2;
+                    ctx.save();
+                    ctx.translate(stripCenterX, H / 2);
+                    ctx.scale(BORDER_SAFE_CONTENT_SCALE, BORDER_SAFE_CONTENT_SCALE);
+                    ctx.translate(-stripCenterX, -H / 2);
                     if (logoImage) {
                         drawLogoImage(ctx, logoImage, stripCenterX, H - 405, 110, 50);
                     }
                     drawStripEventCaption(ctx, stripX, stripWidth, H, fontColor, accentColor, bgColor);
+                    ctx.restore();
+
+                    PhotoBoothBorders.drawDecorativeFrame(
+                        ctx,
+                        stripX,
+                        55,
+                        stripWidth,
+                        H - 110,
+                        accentColor,
+                        borderStyle,
+                        frameVariant
+                    );
 
                 });
 
@@ -1110,7 +1196,7 @@ const state = {
 
                 ctx.strokeStyle = accentColor;
 
-                ctx.lineWidth = 3;
+                ctx.lineWidth = 6;
 
                 ctx.beginPath();
 
@@ -1140,7 +1226,7 @@ const state = {
                 const featuredPhotoWidth = 890;
                 const detailsWidth = 630;
                 const detailsX = (featuredPhotoX + featuredPhotoWidth + W - 30 - detailsWidth) / 2 - 24;
-                drawPhotoFrame(ctx, images[0], featuredPhotoX, 105, featuredPhotoWidth, 555, accentColor, 6);
+                drawPhotoFrame(ctx, images[0], featuredPhotoX, 105, featuredPhotoWidth, 555, accentColor, 9);
                 drawEventDetails(ctx, fontColor, accentColor, bgColor, detailsX, 145, detailsWidth, 465, 53, logoImage);
 
                 const photoY = 760;
@@ -1151,7 +1237,7 @@ const state = {
                 const rowStartX = (W - totalBottomRowWidth) / 2 + 8;
                 [1, 2, 3].forEach((imageIndex, index) => {
                     const photoX = rowStartX + index * (photoWidth + rowGap);
-                    drawPhotoFrame(ctx, images[imageIndex], photoX - 14, photoY, photoWidth, photoHeight, accentColor, 6);
+                    drawPhotoFrame(ctx, images[imageIndex], photoX - 14, photoY, photoWidth, photoHeight, accentColor, 9);
                 });
             }
 
@@ -1167,7 +1253,7 @@ const state = {
                 ];
 
                 photoPositions.forEach(([x, y], index) => {
-                    drawPhotoFrame(ctx, images[index], x, y, photoWidth, photoHeight, accentColor, 6);
+                    drawPhotoFrame(ctx, images[index], x, y, photoWidth, photoHeight, accentColor, 9);
                 });
 
                 const captionY = (logoImage ? 1280 : 1225) - 26;
@@ -1474,7 +1560,7 @@ const state = {
             });
 
             ctx.strokeStyle = accentColor;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(centerX - 75, y + height - 22);
             ctx.lineTo(centerX + 75, y + height - 22);
@@ -1494,7 +1580,7 @@ const state = {
             ctx.save();
             ctx.fillStyle = colorWithAlpha(backgroundColor, fillAlpha);
             ctx.strokeStyle = accentColor;
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 7;
             ctx.beginPath();
             ctx.moveTo(left + radius, top);
             ctx.lineTo(right - radius, top);
@@ -1510,7 +1596,7 @@ const state = {
             ctx.stroke();
 
             ctx.strokeStyle = colorWithAlpha(accentColor, 0.72);
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(left + 22, top + 10);
             ctx.lineTo(right - 22, top + 10);
@@ -1673,7 +1759,7 @@ const state = {
                 rose: 'Rose Romance',
                 ocean: 'Coastal Blue',
                 lavender: 'Lavender',
-                terracotta: 'Terracotta',
+                terracotta: 'Cinnabar Red',
                 midnight: 'Midnight'
             };
             document.getElementById('custom-theme-status').textContent = `${themeNames[theme]} selected. Adjust a color to customize it.`;
@@ -1693,7 +1779,7 @@ const state = {
                 rose: { background: '#FAF5F5', accent: '#D09595', text: '#581825' },
                 ocean: { background: '#F3F7F8', accent: '#397C8A', text: '#20333A' },
                 lavender: { background: '#F7F4FA', accent: '#8D79A8', text: '#352D40' },
-                terracotta: { background: '#FBF4EF', accent: '#B86645', text: '#492F26' },
+                terracotta: { background: '#FFF7E8', accent: '#A8292F', text: '#4A151B' },
                 midnight: { background: '#F1F3F7', accent: '#30435C', text: '#1C293B' }
             };
             return themes[theme] || state.customThemeColors;
@@ -1749,6 +1835,12 @@ const state = {
         function changeBorderStyle(style) {
             if (!PhotoBoothBorders.hasStyle(style)) {
                 console.error(`Unknown photo border style: ${style}`);
+                return;
+            }
+            const frameVariant = state.selectedTemplate === 'strip2' ? 'strip' : 'standard';
+            if (PhotoBoothBorders.isImageStyle(style) &&
+                !PhotoBoothBorders.isImageStyle(style, frameVariant)) {
+                console.error(`PNG border style "${style}" has no ${frameVariant} frame asset.`);
                 return;
             }
 
@@ -1808,12 +1900,22 @@ const state = {
 
         function syncBorderStyleOptions() {
             const themeAccent = getOverlayThemeColors().accent;
-            PhotoBoothBorders.syncOptions(state.borderStyle, themeAccent);
+            const frameVariant = state.selectedTemplate === 'strip2' ? 'strip' : 'standard';
+            const hiddenStyles = PhotoBoothBorders.getImageStyles()
+                .filter(style => !PhotoBoothBorders.isImageStyle(style, frameVariant));
+            const selectedStyle = hiddenStyles.includes(state.borderStyle)
+                ? 'classic'
+                : state.borderStyle;
+            document.querySelectorAll('.border-style-options').forEach(container => {
+                container.classList.toggle('border-style-options--strip', frameVariant === 'strip');
+            });
+            PhotoBoothBorders.syncOptions(selectedStyle, themeAccent, null, hiddenStyles);
             if (state.guestPrintTheme) {
                 PhotoBoothBorders.syncOptions(
-                    state.borderStyle,
+                    selectedStyle,
                     getOverlayThemeColors(state.guestPrintTheme).accent,
-                    'review-border-options'
+                    'review-border-options',
+                    hiddenStyles
                 );
             }
             renderGuestPrintThemeOptions();
@@ -2426,7 +2528,7 @@ const state = {
             state.eventLogoDataUrl = '';
             state.eventData = {
                 title: "DENNIS & HONG'S ENGAGEMENT PARTY",
-                date: '2027-01-09',
+                date: '2027-01-16',
                 subtitle: 'Thank you for joining us!',
                 fonts: {
                     title: 'Playfair Display',

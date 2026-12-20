@@ -104,7 +104,7 @@
         .capture-preview-frame {
             flex: 0 1 auto;
             max-width: 100%;
-            aspect-ratio: 4 / 3;
+            aspect-ratio: 3 / 4;
         }
 
         .capture-controls {
@@ -172,7 +172,7 @@
             }
         }
 
-        @media (min-width: 640px) and (max-width: 1023px) {
+        @media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {
             #screen-review {
                 flex-direction: row;
             }
@@ -185,6 +185,136 @@
                 width: 32vw;
                 max-width: 20rem;
                 flex: 0 0 32vw;
+            }
+        }
+
+        @media (min-width: 640px) and (max-width: 1100px) and (orientation: portrait) {
+            header {
+                padding: 0.75rem 1rem !important;
+            }
+
+            header > div:first-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            #header-title {
+                font-size: 1rem;
+                letter-spacing: 0.04em;
+                line-height: 1.25;
+            }
+
+            header > div:last-child {
+                gap: 0.5rem;
+                margin-left: 0.5rem;
+            }
+
+            header > div:last-child > button:first-child {
+                padding: 0.5rem 0.75rem;
+            }
+
+            main:not(.review-screen-active):not(.capture-screen-active) {
+                padding: 0.75rem;
+            }
+
+            #screen-mode > .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.75rem;
+            }
+
+            #screen-review {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+                gap: 0.5rem;
+                padding: 0.25rem;
+            }
+
+            .review-preview-column {
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                flex: 1 1 0%;
+            }
+
+            .review-preview-heading {
+                margin-bottom: 0.25rem;
+            }
+
+            .review-preview-frame {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+
+            .review-actions {
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+            }
+
+            #screen-review .review-border-panel {
+                display: grid;
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                flex: 0 0 37%;
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+                grid-template-rows: minmax(0, 1fr) auto;
+                gap: 0.5rem;
+                padding: 0.75rem;
+            }
+
+            #screen-review .review-border-panel > :not([hidden]) ~ :not([hidden]) {
+                margin: 0 !important;
+            }
+
+            .review-border-picker {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+                height: auto;
+            }
+
+            .review-border-picker > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 0.5rem;
+            }
+
+            .review-border-panel > .space-y-2 {
+                grid-column: 2;
+                grid-row: 1;
+                border-top: 0;
+                padding-top: 0;
+            }
+
+            .review-border-panel > .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 0.375rem;
+            }
+
+            .review-border-panel > :last-child {
+                grid-column: 2;
+                grid-row: 2;
+                padding: 0.5rem;
+            }
+        }
+
+        @media (min-width: 640px) and (max-width: 1100px) and (orientation: portrait) and (max-height: 850px) {
+            main:not(.review-screen-active):not(.capture-screen-active) {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+
+            #screen-mode > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 1rem !important;
+            }
+
+            #screen-mode > .grid > button > div:first-child {
+                margin-bottom: 0.5rem !important;
+            }
+
+            #screen-mode > .grid > button > span:last-child {
+                margin-top: 0.5rem !important;
+            }
+
+            #screen-review .review-border-panel {
+                flex-basis: 42%;
             }
         }
 

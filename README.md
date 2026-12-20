@@ -4,14 +4,15 @@ A browser-based photo booth for events. Use a phone, tablet, or computer camera 
 
 ## Features
 
-- Four photo layouts: single landscape, two-photo strip, four-photo grid, and four-photo portrait strip.
-- Live camera preview, camera selection, countdown, and multi-shot capture.
+- Four photo layouts: single landscape, paired three-photo strips, four-photo grid, and four-photo portrait strip. The paired 2×3 photo strips use portrait 3:4 photo crops.
+- Portrait-oriented camera request with a live preview that matches the selected layout's portrait or landscape photo crop, plus camera selection, countdown, and multi-shot capture.
 - A slightly slower countdown, a “Ready?” prompt before every photo countdown, a one-second preview after each photo in multi-photo layouts, countdown beeps, and a camera-style shutter sound for each photo.
 - Bold event title, calendar-selected date, and message with individually selectable fonts for each text field (including Courier New, Times New Roman, Cooper Black, New Century Schoolbook, Optima, and Helvetica), plus an optional logo on photo designs.
 - Built-in frame themes that also recolor the booth interface, customizable colors, and selectable print backgrounds, including a custom image from the device, with translucent, theme-colored caption frames.
+- The Double Lines frame and five recolorable PNG templates (Film Strip, Postage Stamp, Geometric Corners, Ornate Gold Corners, and Wavy Frame) are available in every layout. The paired 2×3 photo strips use their own 2×6 PNG versions.
 - Guests can choose a frame theme for an individual photo in the print preview; it changes the print design colors without changing the booth theme and resets for the next guest.
 - Booth configuration is saved in the current browser on the current device, including event details, design choices, and uploaded logo/background images; settings can be restored to their defaults from the configuration panel.
-- Photo layouts and decorative frames are scaled slightly inward from the edge, while the selected background continues to the edge, helping keep important content inside the SELPHY's workable print area when AirPrint crops a little.
+- Photo and text content uses layout-specific safe-area scales so it stays inside every border template, including the paired 2×3 strips. Backgrounds remain full-bleed to allow for small printer crops.
 - Each photo strip is additionally shifted 2 mm inward from the outer side of the sheet, without changing the strips' size or aspect ratio.
 - Download photos, print from the browser, and revisit up to 12 recent captures in the on-device gallery, even after a page refresh.
 - Installable web app support for using the booth from a Home Screen.
@@ -40,7 +41,7 @@ The page loads Tailwind CSS, Lucide icons, Canvas Confetti, and Google Fonts fro
 4. Review the result. Download it, or choose **Print / Share Photo**. On iPad, choose **Print** from the share sheet, then select the Canon SELPHY.
 5. Use the gallery to view or reprint the 12 most recent captures saved on this device.
 
-For iPad use, serve or deploy the app over HTTPS, open it in Safari, and use **Share → Add to Home Screen** to make the booth available as an app.
+For iPad use, serve or deploy the app over HTTPS, open it in Safari, and use **Share → Add to Home Screen** to make the booth available as an app. In portrait, the layout and print-review controls adapt to the tablet viewport; landscape keeps the review controls beside the preview.
 
 On iPad, the print action shares the finished image to the system share sheet so guests can choose **Print** and the Canon SELPHY without Safari's webpage URL/footer. This requires iPadOS file sharing support; browsers without it fall back to the browser print dialog. Every browser print job requests a single 4×6-inch portrait postcard page. Landscape designs are rotated 90° for printing. Layouts are inset from the edge over a full-bleed background to allow for small printer crops; the in-app preview matches the adjusted print design. Connect and configure the printer on the device first.
 
@@ -49,4 +50,4 @@ On iPad, the print action shares the finished image to the system share sheet so
 - `index.html`, `manifest.json`, and `README.md` — app entry point, installable app metadata, and project documentation.
 - `js/` — camera, capture flow, photo composition, gallery, settings, printing logic, and Tailwind configuration.
 - `css/` — kiosk, layout, print, shared theme styles, and border selector previews.
-- `assets/` — app icons and the optional Water Lilies print-design background.
+- `assets/` — app icons and the optional Water Lilies print-design background; `assets/borders/` contains the standard and 2×6 PNG frame templates.
