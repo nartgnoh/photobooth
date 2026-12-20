@@ -50,6 +50,7 @@ let smsAdminConfigured = false;
 let smsAdminAuthenticated = false;
 let smsAdminRequestInProgress = false;
 let smsPhoneInput = null;
+let printPreviewDialogPausedAutoReset = false;
 
 const state = {
 
@@ -183,6 +184,10 @@ const state = {
             headerDate: document.getElementById('header-date'),
 
             qrModal: document.getElementById('qr-modal'),
+
+            printPreviewOpenButton: document.getElementById('open-print-preview'),
+
+            printPreviewModal: document.getElementById('print-preview-modal'),
 
             galleryModal: document.getElementById('gallery-modal'),
 
@@ -2318,6 +2323,41 @@ const state = {
             if (event.key === 'Escape') closeSendPhotoDialog();
         }
 
+        function openPrintPreviewDialog() {
+            if (state.currentScreen !== 'review') return;
+
+            const previewImage = document.getElementById('enlarged-print-preview-image');
+            previewImage.src = DOM.canvas.toDataURL('image/png');
+            printPreviewDialogPausedAutoReset = pauseAutoReset('print-preview');
+            DOM.printPreviewModal.classList.remove('hidden');
+            document.addEventListener('keydown', handlePrintPreviewDialogKeydown);
+            document.getElementById('close-print-preview').focus();
+        }
+
+        function closePrintPreviewDialog() {
+            if (DOM.printPreviewModal.classList.contains('hidden')) return;
+
+            DOM.printPreviewModal.classList.add('hidden');
+            document.removeEventListener('keydown', handlePrintPreviewDialogKeydown);
+            if (printPreviewDialogPausedAutoReset) {
+                printPreviewDialogPausedAutoReset = false;
+                resumeAutoReset('print-preview');
+            }
+            DOM.printPreviewOpenButton.focus();
+        }
+
+        function handlePrintPreviewDialogKeydown(event) {
+            if (event.key === 'Escape') {
+                closePrintPreviewDialog();
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                document.getElementById('close-print-preview').focus();
+            }
+        }
+
         async function handleSendPhotoSubmit(event) {
             event.preventDefault();
             if (sendPhotoRequestInProgress) return;
@@ -2845,6 +2885,14 @@ const state = {
             document.querySelectorAll('.print-background-option').forEach(button => {
                 button.setAttribute('aria-pressed', String(button.dataset.printBackground === state.printBackground));
             });
+
+            const backgroundImage = state.printBackground === 'custom'
+                ? state.customPrintBackgroundImage
+                : state.printBackground === 'water-lilies'
+                    ? DOM.printBackgroundImage
+                    : null;
+            DOM.main.classList.toggle('print-background-active', Boolean(backgroundImage));
+            DOM.main.style.backgroundImage = backgroundImage ? `url("${backgroundImage.src}")` : '';
         }
 
         async function saveAdminSettings() {

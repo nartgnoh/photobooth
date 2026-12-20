@@ -45,7 +45,7 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/css/intlTelInput.min.css">
 
-    <link rel="stylesheet" href="css/styles.css?v=larger-print-preview-20261220">
+    <link rel="stylesheet" href="css/styles.css?v=shorter-preview-title-20261220">
     <link rel="stylesheet" href="css/border-frames.css?v=strip-postage-stamp-20261220">
 
 </head>
@@ -116,7 +116,7 @@
 
         <section id="screen-mode" class="w-full max-w-6xl flex flex-col items-center justify-center space-y-8 animate-fade-in z-10 my-auto">
 
-            <div class="text-center space-y-2 max-w-lg">
+            <div id="mode-welcome-heading" class="w-full max-w-6xl px-1 text-center space-y-2">
 
                 <span class="text-gold font-script text-4xl md:text-5xl block">Welcome to the Photo Booth</span>
 
@@ -352,7 +352,7 @@
 
             <div class="review-preview-column flex-1 w-full lg:w-auto flex flex-col items-center">
 
-                <div class="review-preview-heading text-center mb-3">
+                <div class="review-preview-heading w-full max-w-2xl text-center mb-3">
 
                     <span class="text-xs uppercase tracking-widest text-gold font-semibold">Print Preview</span>
 
@@ -363,6 +363,10 @@
                 <div class="review-preview-frame relative bg-white px-3 pt-6 pb-3 rounded-2xl shadow-2xl border border-champagne max-w-2xl w-full">
 
                     <canvas id="output-canvas" class="review-preview-canvas mx-auto rounded-lg border border-gray-100 shadow-inner block"></canvas>
+
+                    <button id="open-print-preview" type="button" onclick="openPrintPreviewDialog()" aria-label="Open enlarged print preview" aria-haspopup="dialog" aria-controls="print-preview-modal" title="Enlarge print preview" class="absolute bottom-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-champagne bg-white text-charcoal shadow-lg transition hover:scale-105 hover:bg-warmSand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                        <i data-lucide="zoom-in" class="h-5 w-5" aria-hidden="true"></i>
+                    </button>
 
                 </div>
 
@@ -378,7 +382,7 @@
 
                     <p id="border-status" class="hidden col-span-2 text-center text-xs text-red-700" role="status" aria-live="polite"></p>
 
-                    <p class="col-span-2 -mt-1 text-center text-xs text-gray-500">On iPad, choose Print, then select the Canon SELPHY.</p>
+                    <p class="review-background-note col-span-2 -mt-1 text-center text-xs text-gray-500">On iPad, choose Print, then select the Canon SELPHY.</p>
 
                     <div>
 
@@ -394,7 +398,7 @@
 
                     </div>
 
-                    <button onclick="resetToHome()" class="w-full py-3 px-4 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition flex items-center justify-center space-x-2">
+                    <button onclick="resetToHome()" class="review-new-session-button w-full py-3 px-4 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition flex items-center justify-center space-x-2">
 
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
 
@@ -450,6 +454,25 @@
         Designed for iPad Kiosk & AirPrint (Canon SELPHY CP1500)
 
     </footer>
+
+    <!-- MODAL: ENLARGED PRINT PREVIEW -->
+
+    <div id="print-preview-modal" class="hidden fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="print-preview-title" onclick="if (event.target === this) closePrintPreviewDialog()">
+
+        <div class="flex max-h-[94vh] max-w-[96vw] flex-col items-center">
+
+            <div class="mb-2 flex w-full items-center justify-between gap-4">
+                <h2 id="print-preview-title" class="font-serif text-lg font-semibold text-white">Print Preview</h2>
+                <button id="close-print-preview" type="button" onclick="closePrintPreviewDialog()" aria-label="Close enlarged print preview" class="rounded-full bg-white p-2 text-charcoal transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <i data-lucide="x" class="h-6 w-6" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <img id="enlarged-print-preview-image" alt="Enlarged preview of your print design" class="block max-h-[82vh] max-w-full rounded-lg object-contain shadow-2xl">
+
+        </div>
+
+    </div>
 
     <!-- MODAL: RECENT GALLERY -->
 
@@ -632,7 +655,7 @@
 
                         <button type="button" data-print-background="theme" aria-pressed="true" onclick="setPrintBackground('theme')" class="print-background-option flex flex-col items-center gap-1 rounded-xl border border-champagne p-2 text-center text-xs font-medium hover:border-gold focus:border-gold">
                             <span class="h-12 w-full rounded-lg border border-champagne" style="background-color: #F4F6F4"></span>
-                            <span>Theme Colour</span>
+                            <span>Default</span>
                         </button>
 
                         <button type="button" data-print-background="water-lilies" aria-pressed="false" onclick="setPrintBackground('water-lilies')" disabled class="print-background-option flex flex-col items-center gap-1 rounded-xl border border-champagne p-2 text-center text-xs font-medium hover:border-gold focus:border-gold disabled:cursor-wait disabled:opacity-60">
@@ -934,7 +957,7 @@
 
     <script src="js/border-frames.js?v=strip-postage-stamp-20261220"></script>
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
-    <script src="js/app.js?v=sage-default-theme-20261220"></script>
+    <script src="js/app.js?v=print-preview-dialog-20261220"></script>
 
 </body>
 
