@@ -79,8 +79,8 @@ const state = {
 
             eventData: {
 
-                title: "DENNIS & HONG'S ENGAGEMENT PARTY",
-                date: "2027-01-16",
+                title: "MY EVENT",
+                date: "2027-01-01",
                 subtitle: "Thank you for joining us!",
                 fonts: {
                     title: 'Playfair Display',
@@ -208,6 +208,7 @@ const state = {
             syncBorderStyleOptions();
             updateHeaderDisplay();
             document.getElementById('send-photo-form').addEventListener('submit', handleSendPhotoSubmit);
+            initializeSendPhotoSubmitState();
             refreshSmsAdminSession();
             window.addEventListener('resize', updateCapturePreviewSize);
             if (window.visualViewport) {
@@ -242,6 +243,25 @@ const state = {
                     'The country selector could not load. Check your connection and refresh the page.';
                 console.error('The international phone country selector could not be initialized.', error);
             }
+        }
+
+        function updateSendPhotoSubmitState() {
+            const phoneInput = document.getElementById('send-photo-phone');
+            const consentInput = document.getElementById('send-photo-consent');
+            const submitButton = document.getElementById('send-photo-submit');
+            submitButton.disabled = !phoneInput.value.trim() || !consentInput.checked || sendPhotoRequestInProgress;
+        }
+
+        function initializeSendPhotoSubmitState() {
+            const phoneInput = document.getElementById('send-photo-phone');
+            const consentInput = document.getElementById('send-photo-consent');
+            phoneInput.addEventListener('input', updateSendPhotoSubmitState);
+            phoneInput.addEventListener('change', updateSendPhotoSubmitState);
+            consentInput.addEventListener('change', updateSendPhotoSubmitState);
+            document.getElementById('send-photo-form').addEventListener('reset', () => {
+                queueMicrotask(updateSendPhotoSubmitState);
+            });
+            updateSendPhotoSubmitState();
         }
 
         function updateSmsAdminControls(configured, authenticated, message) {
@@ -500,7 +520,9 @@ const state = {
                     throw new Error('Saved event text has an invalid format.');
                 }
 
-                state.eventData.title = eventText.title;
+                state.eventData.title = /DENNIS.*HONG.*ENGAGEMENT PARTY/i.test(eventText.title)
+                    ? "MY EVENT"
+                    : eventText.title;
                 state.eventData.date = toCalendarDate(eventText.date) || '';
                 state.eventData.subtitle = eventText.subtitle;
                 if (eventText.fonts && typeof eventText.fonts === 'object') {
@@ -523,7 +545,11 @@ const state = {
                 throw new Error('Saved booth settings have an invalid format.');
             }
 
-            if (typeof settings.title === 'string') state.eventData.title = settings.title;
+            if (typeof settings.title === 'string') {
+                state.eventData.title = /DENNIS.*HONG.*ENGAGEMENT PARTY/i.test(settings.title)
+                    ? "MY EVENT"
+                    : settings.title;
+            }
             if (typeof settings.date === 'string') state.eventData.date = toCalendarDate(settings.date) || '';
             if (typeof settings.subtitle === 'string') state.eventData.subtitle = settings.subtitle;
             if (settings.fonts && typeof settings.fonts === 'object') {
@@ -2297,6 +2323,7 @@ const state = {
             const modal = document.getElementById('send-photo-modal');
             const form = document.getElementById('send-photo-form');
             form.reset();
+            updateSendPhotoSubmitState();
             document.getElementById('send-photo-status').textContent = '';
             modal.classList.remove('hidden');
             sendPhotoDialogPausedAutoReset = pauseAutoReset('send-photo');
@@ -2432,6 +2459,7 @@ const state = {
                 submitButton.disabled = false;
                 cancelButton.disabled = false;
                 submitButton.textContent = 'Text photo';
+                updateSendPhotoSubmitState();
                 if (closeDialogAfterSend) closeSendPhotoDialog();
             }
         }
@@ -2851,7 +2879,7 @@ const state = {
 
         async function saveAdminSettings() {
             state.selectedCameraId = DOM.cameraSelect.value;
-            state.eventData.title = document.getElementById('cfg-title').value.trim().toUpperCase() || "DENNIS & HONG'S ENGAGEMENT PARTY";
+            state.eventData.title = document.getElementById('cfg-title').value.trim().toUpperCase() || "MY EVENT";
 
             state.eventData.date = document.getElementById('cfg-date-picker').value;
             state.eventData.subtitle = document.getElementById('cfg-subtitle').value.trim();
@@ -2898,8 +2926,8 @@ const state = {
             state.guestPrintTheme = null;
             state.eventLogoDataUrl = '';
             state.eventData = {
-                title: "DENNIS & HONG'S ENGAGEMENT PARTY",
-                date: '2027-01-16',
+                title: "MY EVENT",
+                date: '2027-01-01',
                 subtitle: 'Thank you for joining us!',
                 fonts: {
                     title: 'Playfair Display',

@@ -74,7 +74,7 @@
 
             <div>
 
-                <h1 id="header-title" class="font-cinzel text-lg md:text-xl tracking-wider text-charcoal font-bold">DENNIS & HONG'S ENGAGEMENT PARTY</h1>
+                <h1 id="header-title" class="font-cinzel text-lg md:text-xl tracking-wider text-charcoal font-bold">MY EVENT</h1>
 
                 <p id="header-date" class="text-xs text-gold font-bold tracking-widest uppercase"></p>
 
@@ -533,7 +533,7 @@
                     <label for="cfg-title" class="block text-xs font-medium text-gray-700 mb-1">Event Name or Host</label>
 
                     <div class="flex gap-2">
-                        <input type="text" id="cfg-title" value="DENNIS & HONG'S ENGAGEMENT PARTY" placeholder="e.g. Doug's Birthday" class="min-w-0 flex-1 px-3 py-2 border border-champagne rounded-xl focus:ring-1 focus:ring-gold outline-none text-sm">
+                        <input type="text" id="cfg-title" value="MY EVENT" placeholder="e.g. Doug's Birthday" class="min-w-0 flex-1 px-3 py-2 border border-champagne rounded-xl focus:ring-1 focus:ring-gold outline-none text-sm">
                         <select id="cfg-title-font" aria-label="Event name font" onchange="updateEventFont('title', this.value)" class="w-36 shrink-0 px-2 py-2 border border-champagne rounded-xl focus:ring-1 focus:ring-gold outline-none text-xs bg-white">
                             <option value="Alex Brush" style="font-family: 'Alex Brush', cursive">Alex Brush</option>
                             <option value="Cinzel" style="font-family: Cinzel, serif">Cinzel</option>
@@ -556,11 +556,11 @@
 
                     <div class="flex gap-2">
                         <div class="relative flex min-w-0 flex-1">
-                            <input type="text" id="cfg-date-display" value="16/01/2027" readonly aria-label="Event date in day/month/year format" class="min-w-0 flex-1 rounded-l-xl border border-champagne bg-white px-3 py-2 text-sm text-charcoal">
+                            <input type="text" id="cfg-date-display" value="01/01/2027" readonly aria-label="Event date in day/month/year format" class="min-w-0 flex-1 rounded-l-xl border border-champagne bg-white px-3 py-2 text-sm text-charcoal">
                             <span aria-hidden="true" class="flex w-12 items-center justify-center rounded-r-xl border border-l-0 border-champagne bg-warmSand text-gold">
                                 <i data-lucide="calendar-days" class="h-4 w-4"></i>
                             </span>
-                            <input type="date" id="cfg-date-picker" value="2027-01-16" aria-label="Choose event date" onchange="updateEventDate(this.value)" class="absolute inset-y-0 right-0 w-12 cursor-pointer opacity-0 focus-visible:rounded-r-xl focus-visible:ring-2 focus-visible:ring-gold">
+                            <input type="date" id="cfg-date-picker" value="2027-01-01" aria-label="Choose event date" onchange="updateEventDate(this.value)" class="absolute inset-y-0 right-0 w-12 cursor-pointer opacity-0 focus-visible:rounded-r-xl focus-visible:ring-2 focus-visible:ring-gold">
                         </div>
                         <select id="cfg-date-font" aria-label="Date font" onchange="updateEventFont('date', this.value)" class="w-36 shrink-0 px-2 py-2 border border-champagne rounded-xl focus:ring-1 focus:ring-gold outline-none text-xs bg-white">
                             <option value="Alex Brush" style="font-family: 'Alex Brush', cursive">Alex Brush</option>
@@ -917,7 +917,7 @@
 
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <button id="send-photo-cancel" type="button" onclick="closeSendPhotoDialog()" class="rounded-xl border border-champagne px-4 py-2.5 text-sm font-medium text-charcoal transition hover:bg-warmSand">Cancel</button>
-                    <button id="send-photo-submit" type="submit" class="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-deepGold focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70">Text photo</button>
+                    <button id="send-photo-submit" type="submit" disabled class="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-deepGold focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none disabled:opacity-100">Text photo</button>
                 </div>
 
             </form>
