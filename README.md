@@ -4,15 +4,15 @@ A browser-based photo booth for events. Use a phone, tablet, or computer camera 
 
 ## Features
 
-- Four photo layouts: single landscape, paired three-photo strips, four-photo grid, and four-photo portrait strip. The paired 2×3 photo strips use portrait 3:4 photo crops.
+- Four photo layouts: single landscape, paired four-photo strips, four-photo grid, and four-photo portrait strip. The paired 2×4 photo strips use portrait 450:490 photo crops.
 - Portrait-oriented camera request with a live preview that matches the selected layout's portrait or landscape photo crop, plus camera selection, countdown, and multi-shot capture.
 - A slightly slower countdown, a “Ready?” prompt before every photo countdown, a one-second preview after each photo in multi-photo layouts, countdown beeps, and a camera-style shutter sound for each photo.
 - Bold event title, calendar-selected date, and message with individually selectable fonts for each text field (including Courier New, Times New Roman, Cooper Black, New Century Schoolbook, Optima, and Helvetica), plus an optional logo on photo designs.
 - Built-in frame themes that also recolor the booth interface, customizable colors, and selectable print backgrounds, including a custom image from the device, with translucent, theme-colored caption frames.
-- The Double Lines frame and five recolorable PNG templates (Film Strip, Postage Stamp, Geometric Corners, Ornate Gold Corners, and Wavy Frame) are available in every layout. The paired 2×3 photo strips use their own 2×6 PNG versions.
+- The Double Lines frame and five recolorable PNG templates (Film Strip, Postage Stamp, Geometric Corners, Ornate Gold Corners, and Wavy Frame) are available in every layout. The paired 2×4 photo strips use their own 2×6 PNG versions.
 - Guests can choose a frame theme for an individual photo in the print preview; it changes the print design colors without changing the booth theme and resets for the next guest.
 - Booth configuration is saved in the current browser on the current device, including event details, design choices, and uploaded logo/background images; settings can be restored to their defaults from the configuration panel.
-- Photo and text content uses layout-specific safe-area scales so it stays inside every border template, including the paired 2×3 strips. Backgrounds remain full-bleed to allow for small printer crops.
+- Photo and text content uses layout-specific safe-area scales so it stays inside every border template, including the paired 2×4 strips. Backgrounds remain full-bleed to allow for small printer crops.
 - Each photo strip is additionally shifted 2 mm inward from the outer side of the sheet, without changing the strips' size or aspect ratio.
 - Download photos, print from the browser, and revisit up to 12 recent captures in the on-device gallery, even after a page refresh.
 - Installable web app support for using the booth from a Home Screen.

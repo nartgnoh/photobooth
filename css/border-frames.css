@@ -169,8 +169,8 @@
 }
 
 .border-style-options--strip .border-option-swatch--postageStamp::after {
-    -webkit-mask-image: url("../assets/borders/strip-border-postage-stamp.png");
-    mask-image: url("../assets/borders/strip-border-postage-stamp.png");
+    -webkit-mask-image: url("../assets/borders/strip-border-postage-stamp.png?v=20261220-0622");
+    mask-image: url("../assets/borders/strip-border-postage-stamp.png?v=20261220-0622");
 }
 
 .border-style-options--strip .border-option-swatch--geometricCorners::after {

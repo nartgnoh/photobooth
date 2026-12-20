@@ -17,7 +17,7 @@
         ])],
         ['strip', new Map([
             ['filmStrip', 'assets/borders/strip-border-film-strip.png'],
-            ['postageStamp', 'assets/borders/strip-border-postage-stamp.png'],
+            ['postageStamp', 'assets/borders/strip-border-postage-stamp.png?v=20261220-0622'],
             ['geometricCorners', 'assets/borders/strip-border-geometric-corners.png'],
             ['ornateGoldCorners', 'assets/borders/strip-border-ornate-gold-corners.png'],
             ['wavyFrame', 'assets/borders/strip-border-wavy-frame.png']

@@ -539,7 +539,7 @@ const state = {
 
         function getCapturePhotoCount(templateType) {
             if (templateType === 'single') return 1;
-            return templateType === 'strip2' ? 3 : 4;
+            return 4;
         }
 
         async function startWebcam() {
@@ -1143,7 +1143,7 @@ const state = {
                 const photoHeight = 490;
                 const photoXInset = (stripWidth - photoWidth) / 2;
                 const photoGap = 16;
-                const photoTop = 0;
+                const photoTop = -180;
 
                 stripPositions.forEach(stripX => {
                     const stripCenterX = stripX + stripWidth / 2;
@@ -1262,7 +1262,7 @@ const state = {
         }
 
         function drawStripEventCaption(ctx, stripX, stripWidth, canvasHeight, fontColor, accentColor, backgroundColor) {
-            const plaqueY = canvasHeight - 340;
+            const plaqueY = canvasHeight - 240;
             const plaqueHeight = 240;
             const centerX = stripX + stripWidth / 2;
             const textWidth = stripWidth - 112;
