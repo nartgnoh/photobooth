@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
     <title>Photo Booth Kiosk</title>
-    <meta name="theme-color" content="#FDFBF7">
+    <meta name="theme-color" content="#F4F6F4">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Photo Booth">
@@ -631,7 +631,7 @@
                     <div class="grid grid-cols-3 gap-2">
 
                         <button type="button" data-print-background="theme" aria-pressed="true" onclick="setPrintBackground('theme')" class="print-background-option flex flex-col items-center gap-1 rounded-xl border border-champagne p-2 text-center text-xs font-medium hover:border-gold focus:border-gold">
-                            <span class="h-12 w-full rounded-lg border border-champagne" style="background-color: #FDFBF7"></span>
+                            <span class="h-12 w-full rounded-lg border border-champagne" style="background-color: #F4F6F4"></span>
                             <span>Theme Colour</span>
                         </button>
 
@@ -665,14 +665,14 @@
 
                     <div class="grid grid-cols-2 gap-2">
 
-                        <button type="button" data-theme="gold" aria-pressed="true" onclick="changeOverlayTheme('gold')" class="overlay-theme-option p-2.5 rounded-xl border border-champagne text-xs font-medium text-center hover:border-gold focus:border-gold focus:bg-warmSand flex flex-col items-center space-y-1">
-                            <span class="w-4 h-4 rounded-full inline-block" style="background-color: #D4AF37"></span>
-                            <span>Elegance Gold</span>
-                        </button>
-
-                        <button type="button" data-theme="sage" aria-pressed="false" onclick="changeOverlayTheme('sage')" class="overlay-theme-option p-2.5 rounded-xl border border-champagne text-xs font-medium text-center hover:border-gold focus:border-gold focus:bg-warmSand flex flex-col items-center space-y-1">
+                        <button type="button" data-theme="sage" aria-pressed="true" onclick="changeOverlayTheme('sage')" class="overlay-theme-option p-2.5 rounded-xl border border-champagne text-xs font-medium text-center hover:border-gold focus:border-gold focus:bg-warmSand flex flex-col items-center space-y-1">
                             <span class="w-4 h-4 rounded-full inline-block" style="background-color: #82A479"></span>
                             <span>Botanical Sage</span>
+                        </button>
+
+                        <button type="button" data-theme="gold" aria-pressed="false" onclick="changeOverlayTheme('gold')" class="overlay-theme-option p-2.5 rounded-xl border border-champagne text-xs font-medium text-center hover:border-gold focus:border-gold focus:bg-warmSand flex flex-col items-center space-y-1">
+                            <span class="w-4 h-4 rounded-full inline-block" style="background-color: #D4AF37"></span>
+                            <span>Elegance Gold</span>
                         </button>
 
                         <button type="button" data-theme="minimal" aria-pressed="false" onclick="changeOverlayTheme('minimal')" class="overlay-theme-option p-2.5 rounded-xl border border-champagne text-xs font-medium text-center hover:border-gold focus:border-gold focus:bg-warmSand flex flex-col items-center space-y-1">
@@ -711,15 +711,15 @@
                         <p class="text-xs font-semibold text-charcoal">Customize colors</p>
                         <label for="custom-bg-color" class="flex items-center justify-between gap-3 text-xs text-gray-600">
                             <span>Background</span>
-                            <input id="custom-bg-color" type="color" value="#FDFBF7" aria-label="Custom background color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
+                            <input id="custom-bg-color" type="color" value="#F4F6F4" aria-label="Custom background color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
                         </label>
                         <label for="custom-accent-color" class="flex items-center justify-between gap-3 text-xs text-gray-600">
                             <span>Frame & accents</span>
-                            <input id="custom-accent-color" type="color" value="#D4AF37" aria-label="Custom frame and accent color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
+                            <input id="custom-accent-color" type="color" value="#82A479" aria-label="Custom frame and accent color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
                         </label>
                         <label for="custom-text-color" class="flex items-center justify-between gap-3 text-xs text-gray-600">
                             <span>Text</span>
-                            <input id="custom-text-color" type="color" value="#2C2A29" aria-label="Custom text color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
+                            <input id="custom-text-color" type="color" value="#363F3B" aria-label="Custom text color" oninput="applyCustomOverlayColors()" class="h-9 w-12 cursor-pointer rounded border border-champagne bg-white p-1">
                         </label>
                         <p id="custom-theme-status" class="text-xs text-gray-500" role="status">Choose a palette or customize its colors.</p>
                     </div>
@@ -934,7 +934,7 @@
 
     <script src="js/border-frames.js?v=strip-postage-stamp-20261220"></script>
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.13/dist/js/intlTelInput.min.js"></script>
-    <script src="js/app.js?v=single-panel-accent-border-20261220"></script>
+    <script src="js/app.js?v=sage-default-theme-20261220"></script>
 
 </body>
 

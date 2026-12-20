@@ -31,8 +31,8 @@ const EVENT_FONT_OPTIONS = [
 ];
 
 const GUEST_BORDER_THEMES = [
-    { id: 'gold', label: 'Elegance Gold' },
     { id: 'sage', label: 'Botanical Sage' },
+    { id: 'gold', label: 'Elegance Gold' },
     { id: 'minimal', label: 'Minimal Modern' },
     { id: 'rose', label: 'Rose Romance' },
     { id: 'ocean', label: 'Coastal Blue' },
@@ -57,7 +57,7 @@ const state = {
 
             selectedTemplate: 'single',
 
-            overlayTheme: 'gold',
+            overlayTheme: 'sage',
 
             printBackground: 'theme',
 
@@ -66,9 +66,9 @@ const state = {
             customPrintBackgroundName: '',
 
             customThemeColors: {
-                background: '#FDFBF7',
-                accent: '#D4AF37',
-                text: '#2C2A29'
+                background: '#F4F6F4',
+                accent: '#82A479',
+                text: '#363F3B'
             },
 
             borderStyle: 'classic',
@@ -569,7 +569,7 @@ const state = {
                 state.selectedCameraId = settings.selectedCameraId;
             }
 
-            const themes = ['gold', 'sage', 'minimal', 'rose', 'ocean', 'lavender', 'terracotta', 'midnight', 'custom'];
+            const themes = ['sage', 'gold', 'minimal', 'rose', 'ocean', 'lavender', 'terracotta', 'midnight', 'custom'];
             if (themes.includes(settings.overlayTheme)) state.overlayTheme = settings.overlayTheme;
             if (settings.customThemeColors && ['background', 'accent', 'text'].every(color =>
                 /^#[0-9a-f]{6}$/i.test(settings.customThemeColors[color])
@@ -1286,7 +1286,7 @@ const state = {
                 const frameY = frameX;
                 const frameWidth = W - 60 - (frameInset * 2);
                 const frameHeight = H - 60 - frameInset;
-                if (state.selectedTemplate === 'single' && state.printBackground !== 'theme') {
+                if (state.selectedTemplate !== 'strip2' && state.printBackground !== 'theme') {
                     const transparencyInset = 84;
                     const transparencyX = frameX + transparencyInset;
                     const transparencyY = frameY + transparencyInset;
@@ -1504,7 +1504,7 @@ const state = {
                 const detailsWidth = 630;
                 const detailsX = (featuredPhotoX + featuredPhotoWidth + W - 30 - detailsWidth) / 2 - 24;
                 drawPhotoFrame(ctx, images[0], featuredPhotoX, 105, featuredPhotoWidth, 555, accentColor, 9);
-                drawEventDetails(ctx, fontColor, accentColor, bgColor, detailsX, 145, detailsWidth, 465, 53, logoImage);
+                drawEventDetails(ctx, fontColor, accentColor, detailsX, 145, detailsWidth, 465, 53, logoImage);
 
                 const photoY = 760;
                 const photoWidth = 500;
@@ -1534,7 +1534,7 @@ const state = {
                 });
 
                 const captionY = (logoImage ? 1280 : 1225) - 26;
-                drawPortraitEventCaption(ctx, W, fontColor, accentColor, bgColor, logoImage, captionY);
+                drawPortraitEventCaption(ctx, W, fontColor, logoImage);
             }
         }
 
@@ -1671,7 +1671,7 @@ const state = {
             ctx.restore();
         }
 
-        function drawPortraitEventCaption(ctx, canvasWidth, fontColor, accentColor, backgroundColor, logoImage) {
+        function drawPortraitEventCaption(ctx, canvasWidth, fontColor, logoImage) {
             const centerX = canvasWidth / 2;
             const plaqueY = logoImage ? 1280 : 1225;
             const plaqueHeight = 475;
@@ -1681,8 +1681,6 @@ const state = {
             if (logoImage) {
                 drawLogoImage(ctx, logoImage, centerX, 1180, 190, 90);
             }
-
-            drawThemedTextPlaque(ctx, 110, plaqueY, canvasWidth - 220, plaqueHeight, accentColor, backgroundColor);
 
             ctx.save();
             ctx.textAlign = "center";
@@ -1757,13 +1755,11 @@ const state = {
             return lines;
         }
 
-        function drawEventDetails(ctx, fontColor, accentColor, backgroundColor, x, y, width, height, titleSize, logoImage = null) {
+        function drawEventDetails(ctx, fontColor, accentColor, x, y, width, height, titleSize, logoImage = null) {
             const centerX = x + width / 2;
             const title = state.eventData.title;
             const maxLineWidth = width - 40;
             const logoHeight = logoImage ? 82 : 0;
-
-            drawThemedTextPlaque(ctx, x + 8, y + 8, width - 16, height - 16, accentColor, backgroundColor);
 
             ctx.save();
             ctx.textAlign = "center";
@@ -1829,45 +1825,6 @@ const state = {
             ctx.moveTo(centerX - 75, y + height - 22);
             ctx.lineTo(centerX + 75, y + height - 22);
             ctx.stroke();
-            ctx.restore();
-        }
-
-        function drawThemedTextPlaque(ctx, x, y, width, height, accentColor, backgroundColor, fillAlpha = 0.8) {
-            if (state.printBackground === 'theme') return;
-
-            const inset = 8;
-            const radius = 18;
-            const left = x + inset;
-            const top = y + inset;
-            const right = x + width - inset;
-            const bottom = y + height - inset;
-            ctx.save();
-            ctx.fillStyle = colorWithAlpha(backgroundColor, fillAlpha);
-            ctx.strokeStyle = accentColor;
-            ctx.lineWidth = 7;
-            ctx.beginPath();
-            ctx.moveTo(left + radius, top);
-            ctx.lineTo(right - radius, top);
-            ctx.quadraticCurveTo(right, top, right, top + radius);
-            ctx.lineTo(right, bottom - radius);
-            ctx.quadraticCurveTo(right, bottom, right - radius, bottom);
-            ctx.lineTo(left + radius, bottom);
-            ctx.quadraticCurveTo(left, bottom, left, bottom - radius);
-            ctx.lineTo(left, top + radius);
-            ctx.quadraticCurveTo(left, top, left + radius, top);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.strokeStyle = colorWithAlpha(accentColor, 0.72);
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(left + 22, top + 10);
-            ctx.lineTo(right - 22, top + 10);
-            ctx.moveTo(left + 22, bottom - 10);
-            ctx.lineTo(right - 22, bottom - 10);
-            ctx.stroke();
-
             ctx.restore();
         }
 
@@ -2037,8 +1994,8 @@ const state = {
 
         function getOverlayThemeColors(theme = state.overlayTheme) {
             const themes = {
-                gold: { background: '#FDFBF7', accent: '#D4AF37', text: '#2C2A29' },
                 sage: { background: '#F4F6F4', accent: '#82A479', text: '#363F3B' },
+                gold: { background: '#FDFBF7', accent: '#D4AF37', text: '#2C2A29' },
                 minimal: { background: '#FFFFFF', accent: '#25201D', text: '#25201D' },
                 rose: { background: '#FAF5F5', accent: '#D09595', text: '#581825' },
                 ocean: { background: '#F3F7F8', accent: '#397C8A', text: '#20333A' },
@@ -2926,14 +2883,14 @@ const state = {
             clearTimeout(boothSettingsSaveTimeout);
             state.selectedTemplate = 'single';
             state.selectedCameraId = '';
-            state.overlayTheme = 'gold';
+            state.overlayTheme = 'sage';
             state.printBackground = 'theme';
             state.customPrintBackgroundImage = null;
             state.customPrintBackgroundName = '';
             state.customThemeColors = {
-                background: '#FDFBF7',
-                accent: '#D4AF37',
-                text: '#2C2A29'
+                background: '#F4F6F4',
+                accent: '#82A479',
+                text: '#363F3B'
             };
             state.borderStyle = 'classic';
             state.guestPrintTheme = null;
