@@ -781,10 +781,11 @@ const state = {
 
         async function selectTemplate(templateType) {
             state.selectedTemplate = templateType;
-            syncBorderStyleOptions();
             DOM.sequenceIndicator.textContent = `Photo 1 of ${getCapturePhotoCount(templateType)}`;
             const cameraReady = await startWebcam();
             if (!cameraReady) return;
+            state.borderStyle = 'classic';
+            syncBorderStyleOptions();
             switchScreen('capture');
         }
 
@@ -1281,6 +1282,24 @@ const state = {
                 ctx.save();
                 ctx.translate((W - contentWidth) / 2, (H - contentHeight) / 2);
                 ctx.scale(PRINT_CONTENT_SCALE, PRINT_CONTENT_SCALE);
+                const frameX = 30 + frameInset / 2;
+                const frameY = frameX;
+                const frameWidth = W - 60 - (frameInset * 2);
+                const frameHeight = H - 60 - frameInset;
+                if (state.selectedTemplate === 'single' && state.printBackground !== 'theme') {
+                    const transparencyInset = 84;
+                    const transparencyX = frameX + transparencyInset;
+                    const transparencyY = frameY + transparencyInset;
+                    const transparencyWidth = frameWidth - transparencyInset * 2;
+                    const transparencyHeight = frameHeight - transparencyInset * 2;
+                    ctx.save();
+                    ctx.fillStyle = colorWithAlpha(bgColor, 0.8);
+                    ctx.fillRect(transparencyX, transparencyY, transparencyWidth, transparencyHeight);
+                    ctx.strokeStyle = accentColor;
+                    ctx.lineWidth = 6;
+                    ctx.strokeRect(transparencyX, transparencyY, transparencyWidth, transparencyHeight);
+                    ctx.restore();
+                }
                 const layoutScale = state.selectedTemplate === 'strip2' ? 1 : BORDER_SAFE_CONTENT_SCALE;
                 ctx.save();
                 ctx.translate((W - W * layoutScale) / 2, (H - H * layoutScale) / 2);
@@ -1301,10 +1320,10 @@ const state = {
                 if (state.selectedTemplate !== 'strip2') {
                     PhotoBoothBorders.drawDecorativeFrame(
                         ctx,
-                        30 + frameInset / 2,
-                        30 + frameInset / 2,
-                        W - 60 - (frameInset * 2),
-                        H - 60 - frameInset,
+                        frameX,
+                        frameY,
+                        frameWidth,
+                        frameHeight,
                         accentColor,
                         borderStyle
                     );
@@ -1380,7 +1399,7 @@ const state = {
             const template = state.selectedTemplate;
             if (template === 'single') {
                 drawPhotoFrame(ctx, images[0], 220, 100, 1340, 765, accentColor, 10);
-                drawSingleEventCaption(ctx, fontColor, accentColor, bgColor, W);
+                drawSingleEventCaption(ctx, fontColor, W);
                 return;
             }
 
@@ -1401,7 +1420,7 @@ const state = {
                     if (state.printBackground !== 'theme') {
                         ctx.save();
                         ctx.fillStyle = colorWithAlpha(bgColor, 0.67);
-                        ctx.fillRect(stripX + 25, 85, stripWidth - 48, H - 170);
+                        ctx.fillRect(stripX + 24, 85, stripWidth - 48, H - 170);
                         ctx.restore();
                     }
 
@@ -1601,7 +1620,7 @@ const state = {
             ctx.drawImage(image, centerX - width / 2, topY + (maxHeight - height) / 2, width, height);
         }
 
-        function drawSingleEventCaption(ctx, fontColor, accentColor, backgroundColor, canvasWidth) {
+        function drawSingleEventCaption(ctx, fontColor, canvasWidth) {
             const centerX = canvasWidth / 2;
             const textWidth = canvasWidth - 240;
             const plaqueY = 882;
@@ -1635,8 +1654,6 @@ const state = {
                     height: 32
                 });
             }
-
-            drawThemedTextPlaque(ctx, 150, plaqueY, canvasWidth - 300, plaqueHeight, accentColor, backgroundColor, 0.8);
 
             ctx.save();
             ctx.textAlign = "center";

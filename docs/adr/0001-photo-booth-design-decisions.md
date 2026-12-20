@@ -31,6 +31,8 @@ The booth is primarily used on an iPad in portrait orientation. It supports seve
 - Use reusable theme colors for the booth interface and print design. Allow a guest to choose a print-only theme; do not change the booth's saved theme, and reset the guest choice for the next session.
 - Use recolorable PNG frame artwork for the decorative templates, tinted from the selected accent color.
 - Provide matching 2×6 frame artwork for the paired four-photo strips because their print proportions differ from other layouts.
+- Reset the decorative border to Double Lines when each photo session starts.
+- Fit a translucent panel with an accent-colored outline inside the frame for single-photo image backgrounds without moving the caption.
 
 ### Local configuration and gallery
 
