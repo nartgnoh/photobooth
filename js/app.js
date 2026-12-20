@@ -1398,16 +1398,12 @@ const state = {
 
                 stripPositions.forEach(stripX => {
                     const stripCenterX = stripX + stripWidth / 2;
-                    drawThemedTextPlaque(
-                        ctx,
-                        stripX + 16,
-                        71,
-                        stripWidth - 32,
-                        H - 142,
-                        accentColor,
-                        bgColor,
-                        0.67
-                    );
+                    if (state.printBackground !== 'theme') {
+                        ctx.save();
+                        ctx.fillStyle = colorWithAlpha(bgColor, 0.67);
+                        ctx.fillRect(stripX + 25, 85, stripWidth - 48, H - 170);
+                        ctx.restore();
+                    }
 
                     ctx.save();
                     ctx.translate(stripCenterX, H / 2 - 55);
