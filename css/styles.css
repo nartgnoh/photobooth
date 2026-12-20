@@ -261,7 +261,7 @@
                 width: 100%;
                 height: auto;
                 min-height: 0;
-                flex: 0 0 32%;
+                flex: 0 0 30%;
                 grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
                 grid-template-rows: minmax(0, 1fr) auto;
                 gap: 0.5rem;
@@ -274,12 +274,19 @@
 
             .review-border-picker {
                 grid-column: 1;
-                grid-row: 1 / span 2;
+                grid-row: 1;
                 height: auto;
+                min-height: 0;
             }
 
             .review-border-picker > :not([hidden]) ~ :not([hidden]) {
                 margin-top: 0.5rem;
+            }
+
+            #review-border-options {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
             }
 
             .review-border-panel > .space-y-2 {
@@ -294,7 +301,7 @@
             }
 
             .review-border-panel > :last-child {
-                grid-column: 2;
+                grid-column: 1 / -1;
                 grid-row: 2;
                 padding: 0.5rem;
             }
