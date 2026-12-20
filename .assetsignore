@@ -1,0 +1,13 @@
+/.git/
+/.wrangler/
+/node_modules/
+/worker/
+/.dev.vars
+/.dev.vars.*
+/.env.example
+/.gitignore
+/.assetsignore
+/README.md
+/SETUP.md
+/wrangler.jsonc
+/docs/

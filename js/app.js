@@ -44,6 +44,11 @@ const GUEST_BORDER_THEMES = [
 let boothSettingsDatabasePromise = null;
 let boothSettingsSaveTimeout = null;
 let galleryWriteQueue = Promise.resolve();
+let sendPhotoDialogPausedAutoReset = false;
+let sendPhotoRequestInProgress = false;
+let smsAdminConfigured = false;
+let smsAdminAuthenticated = false;
+let smsAdminRequestInProgress = false;
 
 const state = {
 
@@ -200,12 +205,205 @@ const state = {
             PhotoBoothBorders.renderOptions('settings-border-options', 'settings');
             syncBorderStyleOptions();
             updateHeaderDisplay();
+            document.getElementById('send-photo-form').addEventListener('submit', handleSendPhotoSubmit);
+            refreshSmsAdminSession();
             window.addEventListener('resize', updateCapturePreviewSize);
             if (window.visualViewport) {
                 window.visualViewport.addEventListener('resize', updateCapturePreviewSize);
             }
 
         });
+
+        function updateSmsAdminControls(configured, authenticated, message) {
+            smsAdminConfigured = configured;
+            smsAdminAuthenticated = configured && authenticated;
+            document.getElementById('sms-admin-status').textContent = message || (
+                !configured
+                    ? 'Texting is not configured on this server. Set the booth owner passcode in Cloudflare Worker secrets.'
+                    : smsAdminAuthenticated
+                        ? 'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                        : 'Texting is locked. Sign in with the booth owner passcode to enable it.'
+            );
+            document.getElementById('sms-admin-login-form').classList.toggle(
+                'hidden',
+                smsAdminAuthenticated
+            );
+            document.getElementById('sms-admin-logout-button').classList.toggle(
+                'hidden',
+                !smsAdminAuthenticated
+            );
+
+            const sendButton = document.getElementById('send-photo-button');
+            sendButton.disabled = !smsAdminAuthenticated;
+            sendButton.title = smsAdminAuthenticated
+                ? 'Send this photo by text'
+                : 'Sign in through Booth Configuration to enable texting';
+            const sendButtonReason = document.getElementById('send-photo-disabled-reason');
+            sendButtonReason.classList.toggle('hidden', smsAdminAuthenticated);
+            sendButtonReason.textContent = smsAdminAuthenticated
+                ? ''
+                : message || 'Sign in through Booth Configuration to enable texting.';
+        }
+
+        async function refreshSmsAdminSession() {
+            try {
+                const response = await fetch('/api/admin/session', {
+                    method: 'GET',
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (response.status === 404) {
+                    updateSmsAdminControls(
+                        false,
+                        false,
+                        'Texting sign-in is available after deploying the Cloudflare Worker.'
+                    );
+                    return;
+                }
+
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error('The booth sign-in service returned an unexpected response.');
+                }
+                if (!response.ok) {
+                    throw new Error(typeof result.error === 'string'
+                        ? result.error
+                        : 'Could not check the booth sign-in.');
+                }
+                if (result.configured !== true) {
+                    updateSmsAdminControls(
+                        false,
+                        false,
+                        'Texting is not configured. Add a booth owner passcode in Cloudflare Worker secrets.'
+                    );
+                    return;
+                }
+
+                updateSmsAdminControls(
+                    true,
+                    result.authenticated === true,
+                    result.authenticated === true
+                        ? 'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                        : 'Texting is locked. Sign in with the booth owner passcode to enable it.'
+                );
+            } catch (error) {
+                console.error('Unable to verify the booth texting sign-in.', error);
+                updateSmsAdminControls(
+                    true,
+                    false,
+                    error instanceof TypeError
+                        ? 'Could not reach the booth sign-in service. Texting remains locked.'
+                        : error instanceof Error
+                            ? `${error.message} Texting remains locked.`
+                            : 'Could not verify the booth sign-in. Texting remains locked.'
+                );
+            }
+        }
+
+        async function loginForSmsSending(event) {
+            event.preventDefault();
+            if (smsAdminRequestInProgress) return;
+
+            const form = document.getElementById('sms-admin-login-form');
+            if (!form.reportValidity()) return;
+
+            const passcodeInput = document.getElementById('sms-admin-passcode');
+            const loginButton = document.getElementById('sms-admin-login-button');
+            smsAdminRequestInProgress = true;
+            loginButton.disabled = true;
+            document.getElementById('sms-admin-status').textContent = 'Checking the booth owner passcode…';
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ passcode: passcodeInput.value })
+                });
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error(response.status === 404
+                        ? 'Texting sign-in is available after deploying the Cloudflare Worker.'
+                        : 'The booth sign-in service returned an unexpected response.');
+                }
+                if (!response.ok) {
+                    throw new Error(typeof result.error === 'string'
+                        ? result.error
+                        : 'The booth could not sign in.');
+                }
+                if (result.authenticated !== true) {
+                    throw new Error('The booth sign-in was not confirmed by the server.');
+                }
+
+                form.reset();
+                updateSmsAdminControls(
+                    true,
+                    true,
+                    'Texting is unlocked on this booth. The sign-in expires after 8 hours.'
+                );
+            } catch (error) {
+                console.error('Booth owner sign-in failed.', error);
+                const message = error instanceof Error
+                    ? error.message
+                    : 'The booth could not sign in. Try again.';
+                document.getElementById('sms-admin-status').textContent = message;
+                document.getElementById('send-photo-disabled-reason').textContent = message;
+            } finally {
+                smsAdminRequestInProgress = false;
+                passcodeInput.value = '';
+                loginButton.disabled = false;
+            }
+        }
+
+        async function logoutFromSmsSending() {
+            if (smsAdminRequestInProgress) return;
+
+            const logoutButton = document.getElementById('sms-admin-logout-button');
+            smsAdminRequestInProgress = true;
+            logoutButton.disabled = true;
+            document.getElementById('sms-admin-status').textContent = 'Locking photo texting…';
+
+            try {
+                const response = await fetch('/api/admin/logout', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error('The booth sign-out service returned an unexpected response.');
+                }
+                if (!response.ok) {
+                    throw new Error(typeof result.error === 'string'
+                        ? result.error
+                        : 'The booth could not confirm sign-out.');
+                }
+
+                updateSmsAdminControls(
+                    true,
+                    false,
+                    'Texting is locked. Sign in with the booth owner passcode to enable it again.'
+                );
+            } catch (error) {
+                console.error('Booth owner sign-out failed.', error);
+                document.getElementById('sms-admin-status').textContent = error instanceof Error
+                    ? `${error.message} The current sign-in remains active.`
+                    : 'The booth could not confirm sign-out. The current sign-in remains active.';
+            } finally {
+                smsAdminRequestInProgress = false;
+                logoutButton.disabled = false;
+            }
+        }
 
         function openBoothSettingsDatabase() {
             if (boothSettingsDatabasePromise) return boothSettingsDatabasePromise;
@@ -2066,6 +2264,124 @@ const state = {
             printPhoto(DOM.canvas.toDataURL('image/png'));
         }
 
+        function openSendPhotoDialog() {
+            if (state.currentScreen !== 'review' || !smsAdminAuthenticated) return;
+
+            const modal = document.getElementById('send-photo-modal');
+            const form = document.getElementById('send-photo-form');
+            form.reset();
+            document.getElementById('send-photo-status').textContent = '';
+            modal.classList.remove('hidden');
+            sendPhotoDialogPausedAutoReset = pauseAutoReset('send-photo');
+            document.getElementById('send-photo-phone').focus();
+            document.addEventListener('keydown', handleSendPhotoDialogKeydown);
+        }
+
+        function closeSendPhotoDialog() {
+            const modal = document.getElementById('send-photo-modal');
+            if (modal.classList.contains('hidden') || sendPhotoRequestInProgress) return;
+
+            modal.classList.add('hidden');
+            document.removeEventListener('keydown', handleSendPhotoDialogKeydown);
+            if (sendPhotoDialogPausedAutoReset) {
+                sendPhotoDialogPausedAutoReset = false;
+                resumeAutoReset('send-photo');
+            }
+            document.getElementById('send-photo-button').focus();
+        }
+
+        function handleSendPhotoDialogKeydown(event) {
+            if (event.key === 'Escape') closeSendPhotoDialog();
+        }
+
+        async function handleSendPhotoSubmit(event) {
+            event.preventDefault();
+            if (sendPhotoRequestInProgress) return;
+
+            const form = document.getElementById('send-photo-form');
+            if (!form.reportValidity()) return;
+
+            const status = document.getElementById('send-photo-status');
+            const submitButton = document.getElementById('send-photo-submit');
+            const cancelButton = document.getElementById('send-photo-cancel');
+            const phoneInput = document.getElementById('send-photo-phone');
+            const phone = phoneInput.value.trim().replace(/[\s().-]/g, '');
+            if (!/^\+[1-9]\d{1,14}$/.test(phone)) {
+                phoneInput.setCustomValidity('Enter a valid phone number with + and its country code.');
+                phoneInput.reportValidity();
+                phoneInput.setCustomValidity('');
+                return;
+            }
+            sendPhotoRequestInProgress = true;
+            submitButton.disabled = true;
+            cancelButton.disabled = true;
+            submitButton.textContent = 'Sending…';
+            status.className = 'min-h-5 text-sm text-gray-600';
+            status.textContent = 'Sending your photo link…';
+
+            try {
+                const photo = await new Promise((resolve, reject) => {
+                    DOM.canvas.toBlob(blob => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('The photo could not be prepared for sending.'));
+                    }, 'image/jpeg', 0.88);
+                });
+
+                if (photo.size > 5 * 1024 * 1024) {
+                    throw new Error('This photo is too large to text. Try downloading it instead.');
+                }
+
+                const formData = new FormData();
+                formData.set('phone', phone);
+                formData.set('consent', document.getElementById('send-photo-consent').checked ? 'yes' : '');
+                formData.set('photo', photo, 'photo-booth.jpg');
+
+                const response = await fetch('/api/send-photo', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: formData
+                });
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    if (response.status === 404) {
+                        throw new Error('Text sending is not configured on this server yet. Deploy the Cloudflare Worker to enable it.');
+                    }
+                    throw new Error('The text-message service returned an unexpected response.');
+                }
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        updateSmsAdminControls(
+                            true,
+                            false,
+                            'Your booth sign-in expired. Sign in again through Booth Configuration to enable texting.'
+                        );
+                    }
+                    throw new Error(typeof result.error === 'string' ? result.error : 'The photo could not be sent.');
+                }
+
+                status.className = 'min-h-5 text-sm font-medium text-green-700';
+                status.textContent = result.message || 'The photo link was sent.';
+                form.reset();
+            } catch (error) {
+                console.error('Photo text delivery failed.', error);
+                status.className = 'min-h-5 text-sm text-red-700';
+                status.textContent = error instanceof TypeError
+                    ? 'Could not reach the text-message service. Check the connection and try again.'
+                    : error instanceof Error
+                        ? error.message
+                        : 'The photo could not be sent. Please try again.';
+            } finally {
+                sendPhotoRequestInProgress = false;
+                submitButton.disabled = false;
+                cancelButton.disabled = false;
+                submitButton.textContent = 'Text photo';
+            }
+        }
+
         function downloadPhoto() {
             const link = document.createElement('a');
             link.download = 'photo-booth.jpg';
@@ -2306,6 +2622,7 @@ const state = {
         function openAdminPanel() {
             pauseAutoReset('admin');
             DOM.adminDrawer.classList.remove('translate-x-full');
+            refreshSmsAdminSession();
             if (state.selectedCameraId &&
                 !Array.from(DOM.cameraSelect.options).some(option => option.value === state.selectedCameraId)) {
                 const savedCameraOption = new Option('Saved camera', state.selectedCameraId);

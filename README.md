@@ -1,25 +1,20 @@
 # photobooth
 
-A browser-based photo booth for events. Use a phone, tablet, or computer camera to capture photos, add event details and a themed frame, then download or print the finished design. Designed with iPad and Canon SELPHY printing in mind.
+A browser-based photo booth for events. Capture photos with a phone, tablet, or computer; add event details and frames; then download, share, or print the result. Designed for iPad and Canon SELPHY printing.
 
 ## Features
 
-- Four photo layouts: single landscape, paired four-photo strips, four-photo grid, and four-photo portrait strip. The paired 2×4 photo strips use portrait 450:490 photo crops.
-- Portrait-oriented camera request with a live preview that matches the selected layout's portrait or landscape photo crop, plus camera selection, countdown, and multi-shot capture.
-- A slightly slower countdown, a “Ready?” prompt before every photo countdown, a one-second preview after each photo in multi-photo layouts, countdown beeps, and a camera-style shutter sound for each photo.
-- Bold event title, calendar-selected date, and message with individually selectable fonts for each text field (including Courier New, Times New Roman, Cooper Black, New Century Schoolbook, Optima, and Helvetica), plus an optional logo on photo designs.
-- Built-in frame themes that also recolor the booth interface, customizable colors, and selectable print backgrounds, including a custom image from the device, with translucent, theme-colored caption frames.
-- The Double Lines frame and five recolorable PNG templates (Film Strip, Postage Stamp, Geometric Corners, Ornate Gold Corners, and Wavy Frame) are available in every layout. The paired 2×4 photo strips use their own 2×6 PNG versions.
-- Guests can choose a frame theme for an individual photo in the print preview; it changes the print design colors without changing the booth theme and resets for the next guest.
-- Booth configuration is saved in the current browser on the current device, including event details, design choices, and uploaded logo/background images; settings can be restored to their defaults from the configuration panel.
-- Photo and text content uses layout-specific safe-area scales so it stays inside every border template, including the paired 2×4 strips. Backgrounds remain full-bleed to allow for small printer crops.
-- Each photo strip is additionally shifted 2 mm inward from the outer side of the sheet, without changing the strips' size or aspect ratio.
-- Download photos, print from the browser, and revisit up to 12 recent captures in the on-device gallery, even after a page refresh.
-- Installable web app support for using the booth from a Home Screen.
+- Four layouts, portrait-aware camera previews, and configurable multi-photo capture.
+- Custom event details, fonts, logos, themes, recolorable frames, and print backgrounds.
+- Download, share, or print photos; revisit up to 12 recent captures in the on-device gallery.
+- Optional SMS delivery of private, expiring photo links.
+- Installable web app support for adding the booth to a device's Home Screen.
+
+Design rationale and settled implementation choices are recorded in [ADR 0001](docs/adr/0001-photo-booth-design-decisions.md).
 
 ## Run locally
 
-There is no build step or package installation. The camera requires a secure browser context, so open the app through `localhost` rather than directly opening `index.html`.
+There is no build step or package installation. Camera access requires a secure browser context, so serve the app through `localhost` rather than opening `index.html` directly.
 
 1. Start a local web server from the project folder:
 
@@ -35,19 +30,21 @@ The page loads Tailwind CSS, Lucide icons, Canvas Confetti, and Google Fonts fro
 
 ## Use at an event
 
-1. Open **Event Settings** and configure the event name, calendar date, footer message, a separate font for each text field, optional logo, print background (theme color, Water Lilies, or an image file from the device), print theme, camera, countdown, and automatic reset. Booth settings are saved in that browser on that device and remain after a refresh or guest reset. Use **Reset Booth Configuration** to restore default settings; this does not clear saved recent photos.
-2. Select a photo layout and allow camera access.
-3. Frame the shot and tap the shutter. Multi-photo layouts capture the photos in sequence.
-4. Review the result. Download it, or choose **Print / Share Photo**. On iPad, choose **Print** from the share sheet, then select the Canon SELPHY.
-5. Use the gallery to view or reprint the 12 most recent captures saved on this device.
+1. Open **Event Settings** to configure event information, the design, camera, countdown, and automatic reset. Settings are saved in that browser on that device. **Reset Booth Configuration** restores defaults without clearing recent photos.
+2. Select a layout, allow camera access, and take the photos.
+3. Review the result. Download it, or choose **Print / Share Photo**. On iPad, choose **Print** from the share sheet and select the Canon SELPHY. Other browsers use the browser print dialog.
+4. To text a photo, sign in through **Booth Configuration** with the booth owner passcode. Guests must provide one-time consent. Use **Lock texting and sign out** to lock the feature again.
+5. Use the gallery to view or reprint recent captures saved on the device.
 
-For iPad use, serve or deploy the app over HTTPS, open it in Safari, and use **Share → Add to Home Screen** to make the booth available as an app. In portrait, the layout and print-review controls adapt to the tablet viewport; landscape keeps the review controls beside the preview.
+For iPad use, serve or deploy the app over HTTPS, open it in Safari, then choose **Share → Add to Home Screen**.
 
-On iPad, the print action shares the finished image to the system share sheet so guests can choose **Print** and the Canon SELPHY without Safari's webpage URL/footer. This requires iPadOS file sharing support; browsers without it fall back to the browser print dialog. Every browser print job requests a single 4×6-inch portrait postcard page. Landscape designs are rotated 90° for printing. Layouts are inset from the edge over a full-bleed background to allow for small printer crops; the in-app preview matches the adjusted print design. Connect and configure the printer on the device first.
+## Text a photo
+
+Text delivery requires the Cloudflare Worker and Twilio setup. Use the Worker URL for the booth; GitHub Pages and the Python local server do not provide the SMS API. See [SETUP.md](SETUP.md) for the account and deployment walkthrough. The implementation and security decisions are documented in [ADR 0001](docs/adr/0001-photo-booth-design-decisions.md).
 
 ## Project files
 
-- `index.html`, `manifest.json`, and `README.md` — app entry point, installable app metadata, and project documentation.
-- `js/` — camera, capture flow, photo composition, gallery, settings, printing logic, and Tailwind configuration.
-- `css/` — kiosk, layout, print, shared theme styles, and border selector previews.
-- `assets/` — app icons and the optional Water Lilies print-design background; `assets/borders/` contains the standard and 2×6 PNG frame templates.
+- `index.html`, `manifest.json`, and `js/` — app entry point, installable app metadata, and client-side features.
+- `css/` and `assets/` — layout, print styles, and artwork.
+- `worker/` and `wrangler.jsonc` — SMS API, private photo links, and Cloudflare deployment configuration.
+- `README.md`, `SETUP.md`, and `docs/adr/` — project overview, setup guide, and architecture decision records.

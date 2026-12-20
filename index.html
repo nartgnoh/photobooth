@@ -378,13 +378,19 @@
 
                     <p class="col-span-2 -mt-1 text-center text-xs text-gray-500">On iPad, choose Print, then select the Canon SELPHY.</p>
 
-                    <button type="button" disabled title="Coming soon" class="w-full py-3.5 px-4 rounded-xl bg-warmSand border border-champagne text-gray-500 font-medium opacity-70 cursor-not-allowed flex items-center justify-center space-x-2">
+                    <div>
 
-                        <i data-lucide="mail" class="w-5 h-5 text-gold"></i>
+                        <button id="send-photo-button" type="button" disabled title="Sign in through Booth Configuration to enable texting" onclick="openSendPhotoDialog()" class="w-full py-3.5 px-4 rounded-xl bg-warmSand border border-champagne text-charcoal font-medium hover:bg-champagne/30 transition flex items-center justify-center space-x-2 disabled:cursor-not-allowed disabled:opacity-50">
 
-                        <span>Send to yourself</span>
+                            <i data-lucide="message-circle" class="w-5 h-5 text-gold"></i>
 
-                    </button>
+                            <span>Send to yourself</span>
+
+                        </button>
+
+                        <p id="send-photo-disabled-reason" class="mt-1 text-center text-xs leading-relaxed text-gray-500" role="status" aria-live="polite">Sign in through Booth Configuration to enable texting.</p>
+
+                    </div>
 
                     <button onclick="resetToHome()" class="w-full py-3 px-4 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition flex items-center justify-center space-x-2">
 
@@ -790,6 +796,25 @@
 
             </div>
 
+            <div class="space-y-3 border-t border-champagne/60 pt-4">
+
+                <h4 class="text-xs font-bold text-gold uppercase tracking-wider">Photo Text Delivery</h4>
+
+                <p id="sms-admin-status" class="text-xs leading-relaxed text-gray-600" role="status" aria-live="polite">Texting is locked. Sign in with the booth owner passcode to enable it.</p>
+
+                <form id="sms-admin-login-form" onsubmit="loginForSmsSending(event)" class="space-y-2">
+
+                    <label for="sms-admin-passcode" class="block text-xs font-medium text-gray-700">Booth owner passcode</label>
+
+                    <input id="sms-admin-passcode" name="passcode" type="password" autocomplete="off" required maxlength="256" class="w-full rounded-xl border border-champagne px-3 py-2.5 text-base text-charcoal outline-none focus:border-gold focus:ring-2 focus:ring-gold/20">
+
+                    <button id="sms-admin-login-button" type="submit" class="w-full rounded-xl border border-gold bg-white px-3 py-2.5 text-sm font-medium text-charcoal transition hover:bg-warmSand disabled:cursor-wait disabled:opacity-60">Unlock texting</button>
+
+                </form>
+
+                <button id="sms-admin-logout-button" type="button" onclick="logoutFromSmsSending()" class="hidden w-full rounded-xl border border-champagne px-3 py-2.5 text-sm font-medium text-charcoal transition hover:bg-warmSand">Lock texting and sign out</button>
+
+            </div>
 
 
             <div class="p-4 bg-warmSand/60 rounded-2xl border border-champagne/50 text-xs text-gray-600 space-y-1">
@@ -860,6 +885,42 @@
 
     </div>
 
+    <div id="send-photo-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-charcoal/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="send-photo-title" aria-describedby="send-photo-description" onclick="if (event.target === this) closeSendPhotoDialog()">
+
+        <div class="w-full max-w-md overflow-hidden rounded-3xl border border-champagne bg-white shadow-2xl">
+
+            <div class="p-6 pb-3">
+                <h2 id="send-photo-title" class="font-serif text-xl font-semibold text-charcoal">Text this photo</h2>
+                <p id="send-photo-description" class="mt-2 text-sm leading-relaxed text-gray-600">Enter your mobile number in international format to receive a private download link.</p>
+            </div>
+
+            <form id="send-photo-form" class="space-y-4 px-6 pb-6">
+
+                <div>
+                    <label for="send-photo-phone" class="mb-1 block text-sm font-medium text-gray-700">Mobile number</label>
+                    <input id="send-photo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" pattern="[+0-9(). -]+" title="Enter a phone number with its country code, such as +14155552671." placeholder="+14155552671" class="w-full rounded-xl border border-champagne px-3 py-2.5 text-base text-charcoal outline-none focus:border-gold focus:ring-2 focus:ring-gold/20">
+                    <p class="mt-1 text-xs text-gray-500">Include + and your country code. Spaces, parentheses, and hyphens are okay.</p>
+                </div>
+
+                <label for="send-photo-consent" class="flex items-start gap-3 rounded-xl border border-champagne/70 bg-warmSand/40 p-3 text-sm text-gray-700">
+                    <input id="send-photo-consent" name="consent" type="checkbox" value="yes" required class="mt-0.5 h-4 w-4 shrink-0 accent-gold">
+                    <span>I agree to receive one text with a link to this photo. Message and data rates may apply. Reply STOP to opt out of future texts.</span>
+                </label>
+
+                <p class="text-xs leading-relaxed text-gray-500">The link expires in 30 minutes. The photo is removed from storage within 24 hours.</p>
+                <p id="send-photo-status" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
+
+                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button id="send-photo-cancel" type="button" onclick="closeSendPhotoDialog()" class="rounded-xl border border-champagne px-4 py-2.5 text-sm font-medium text-charcoal transition hover:bg-warmSand">Cancel</button>
+                    <button id="send-photo-submit" type="submit" class="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-deepGold focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70">Text photo</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
     <!-- HIDDEN PRINT CONTAINER -->
 
     <div id="print-area"></div>
@@ -867,7 +928,7 @@
 
 
     <script src="js/border-frames.js?v=strip-postage-stamp-20261220"></script>
-    <script src="js/app.js?v=2x4-strip-caption-20261220"></script>
+    <script src="js/app.js?v=sms-disabled-reason-20261220"></script>
 
 </body>
 
