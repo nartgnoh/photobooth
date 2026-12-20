@@ -109,6 +109,15 @@ Each photo text includes a private download link that expires after 24 hours. Ph
 
 ## Updating your installation
 
+Pushes to the `master` branch automatically deploy the app and Worker through GitHub Actions. You can also run **Deploy Photo Booth Worker** manually from the repository's **Actions** tab.
+
+To enable automatic deployment, create these GitHub repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` — a scoped Cloudflare API token with permission to edit Workers and the configured R2 resources.
+- `CLOUDFLARE_ACCOUNT_ID` — the account ID shown in the Cloudflare dashboard.
+
+Do not add Worker secrets such as the Twilio credentials or booth passcode to GitHub. Keep them as Cloudflare Worker secrets using `wrangler secret put`.
+
 For manual deployment, run this from the project directory whenever you change the app, Worker, or Wrangler configuration:
 
 ```powershell
